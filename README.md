@@ -31,10 +31,10 @@ The build is a folder of static files, so the Worker needs no script:
 
 ```sh
 npm run build
-npx wrangler deploy --assets dist --name quarter --compatibility-date 2026-12-22
+npx wrangler deploy
 ```
 
-If your Worker has another name, use that in place of `quarter`. To deploy from Git instead, give the Worker the same build and deploy commands in the Cloudflare dashboard.
+The Worker's name and settings are in `wrangler.jsonc`. The repository is also connected to Workers Builds, which builds each push.
 
 Then add `quarterrun.com` under the Worker's Domains. `public/_headers` sets caching and a strict content security policy. To count visits, follow the Cloudflare Web Analytics comment in `index.html`.
 
