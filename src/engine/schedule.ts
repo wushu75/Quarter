@@ -3,7 +3,7 @@ import { dateFromDayIndex, dayIndex } from './prng';
 import type { GameId } from './types';
 
 /** Indexed by UTC day of week, Sunday first. */
-const ROTATION: readonly GameId[] = ['downhill', 'downhill', 'slice', 'bumper', 'downhill', 'slice', 'bumper'];
+const ROTATION: readonly GameId[] = ['downhill', 'downhill', 'slice', 'bumper', 'downhill', 'bumper', 'slice'];
 
 export function dailyGame(date: string): GameId {
   return ROTATION[new Date(`${date}T00:00:00Z`).getUTCDay()] as GameId;

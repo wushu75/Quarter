@@ -3,8 +3,8 @@
 The Wordle ritual applied to classic 1990s micro-arcade runs. Every day at midnight UTC, every player worldwide gets the exact same physics-seeded 90-second arcade level.
 
 - **Downhill** (Mon, Thu, Sun): ski past 2,000m. The Yeti joins you at 1,500m.
-- **Slice** (Tue, Fri): wall off 75% of the board from the bouncing orbs. Weekday dates have 3 or 4 orbs, weekend dates have 5.
-- **Bumper** (Wed, Sat): beat the day's pinball target score.
+- **Slice** (Tue, Sat): wall off 75% of the board from the bouncing orbs. Tuesdays have 3 or 4 orbs, Saturdays have 5.
+- **Bumper** (Wed, Fri): beat the day's pinball target score.
 
 Players get three Quarters (tries) a day. There is no login, no backend, and no image or audio files: sprites, the pixel font and every sound are generated in code.
 

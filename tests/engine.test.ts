@@ -56,7 +56,7 @@ describe('dates and rotation', () => {
   it('rotates games by UTC weekday', () => {
     // 2026-12-21 is a Monday.
     const week = Array.from({ length: 7 }, (_, i) => dailyGame(addDays('2026-12-21', i)));
-    expect(week).toEqual(['downhill', 'slice', 'bumper', 'downhill', 'slice', 'bumper', 'downhill']);
+    expect(week).toEqual(['downhill', 'slice', 'bumper', 'downhill', 'bumper', 'slice', 'downhill']);
     expect(dailyGame('2027-01-04')).toBe(dailyGame('2026-12-21'));
   });
 
