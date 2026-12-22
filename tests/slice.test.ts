@@ -120,6 +120,6 @@ describe('slice', () => {
       return sim;
     });
     if (process.env.BALANCE) console.log(runs.map((r) => `${r.orbs.length}o:${r.percent.toFixed(0)}%${r.over}@${(r.tick / 60).toFixed(0)}`).join(' '));
-    expect(runs.filter((r) => r.cleared).length).toBeGreaterThan(20);
+    expect(runs.filter((r) => r.cleared).length).toBeGreaterThan(10);
   });
 });

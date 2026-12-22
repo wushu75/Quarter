@@ -13,7 +13,7 @@ export const LIVES = 3;
 export const ORB_R = 4;
 
 /** Wall tips advance one cell every this many ticks. */
-export const GROW_TICKS = 3;
+export const GROW_TICKS = 4;
 /** Collision box half-size: a touch under the drawn radius, so near misses feel fair. */
 const BOX = 3.4;
 
@@ -71,7 +71,7 @@ export class SliceSim implements GameSim {
     const rng = new Rng(seed);
     const count = rng.int(4, 6);
     // Fewer orbs move faster, which evens out the difficulty from day to day.
-    const pace = 104 - count * 5;
+    const pace = 112 - count * 5;
     while (this.orbs.length < count) {
       const x = BOARD_X + rng.range(3, COLS - 3) * CELL;
       const y = BOARD_Y + rng.range(3, ROWS - 3) * CELL;
