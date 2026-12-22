@@ -1,5 +1,6 @@
 import type { GameDef, GameId } from '../engine/types';
 import { downhill } from './downhill';
+import { slice } from './slice';
 
-// Slice and Bumper point at Downhill until they are built.
-export const GAMES: Record<GameId, GameDef> = { downhill, slice: downhill, bumper: downhill };
+// Bumper points at Downhill until it is built.
+export const GAMES: Record<GameId, GameDef> = { downhill, slice, bumper: downhill };

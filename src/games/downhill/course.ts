@@ -30,7 +30,7 @@ export const HIT: Record<'pine' | 'boulder' | 'mogul', { w: number; h: number }>
 export function buildCourse(seed: string): Obstacle[] {
   const rng = new Rng(seed);
   const out: Obstacle[] = [];
-  let y = 330;
+  let y = 240;
   let line = VIEW_W / 2;
   let drift = 0;
   let nextGate = 4;

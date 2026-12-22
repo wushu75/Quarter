@@ -79,7 +79,7 @@ body {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
+    background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.09) 0 1px, transparent 1px 3px);
   }
 }
 
