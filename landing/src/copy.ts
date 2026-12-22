@@ -1,0 +1,42 @@
+import type { GameId } from '../../src/engine/types';
+
+export const GAME_COPY: Record<GameId, { name: string; title: string; days: string; spirit: string; body: string; alt: string }> = {
+  downhill: {
+    name: 'DOWNHILL',
+    title: 'Downhill',
+    days: 'Mon • Thu • Sun',
+    spirit: '1991 SkiFree spirit.',
+    body: 'Carve past pine trees until the pixel Yeti chases you at 1,500m. Pass 2,000m to clear.',
+    alt: 'Demo of Downhill: a pixel skier weaves between pine trees with the Yeti close behind',
+  },
+  slice: {
+    name: 'SLICE',
+    title: 'Slice',
+    days: 'Tue • Sat',
+    spirit: '1992 JezzBall spirit.',
+    body: 'Shoot divider walls to trap bouncing orbs and claim 75% of the grid. Harder 5-orb board every Saturday.',
+    alt: 'Demo of Slice: walls grow across a tiled board to box in bouncing red and white orbs',
+  },
+  bumper: {
+    name: 'BUMPER',
+    title: 'Bumper',
+    days: 'Wed • Fri',
+    spirit: '1995 Space Cadet Pinball spirit.',
+    body: '90-second neon pinball sprint with combo lanes and a daily target score.',
+    alt: 'Demo of Bumper: a silver ball bounces around a neon pinball table',
+  },
+};
+
+export const HOW: readonly { icon: 'coins' | 'globe' | 'ghost' | 'clip'; title: string; body: string }[] = [
+  { icon: 'coins', title: 'Three Quarters a Day', body: 'Three tries per UTC day make every 90-second run tense and replayable.' },
+  { icon: 'globe', title: 'Same Seed Worldwide', body: 'Everyone gets the exact same obstacles, orbs, and bumpers at midnight UTC.' },
+  { icon: 'ghost', title: 'Client-Side Ghost Links', body: 'Share a #g= link so friends race your live translucent ghost—no accounts needed.' },
+  { icon: 'clip', title: '6-Second Wipeout Clips', body: 'Built-in 9:16 Creator Mode and automatic last-6-seconds crash replays ready for group chats and TikTok.' },
+];
+
+export const FAQ: readonly { q: string; a: string }[] = [
+  { q: 'Is Quarter really free?', a: 'Yes. Every daily board is 100% free with zero mid-run ads and no signup wall.' },
+  { q: 'Does it work on iPhone and Android?', a: 'Built mobile-first for Safari and Chrome. Add quarterrun.com to your Home Screen for full-screen arcade play.' },
+  { q: 'When does the new game drop?', a: 'Every day at midnight UTC, rotating across Downhill, Slice, and Bumper.' },
+  { q: 'What is Quarter Club?', a: 'An optional upcoming supporter pass for the full historical archive, extra retro skins, and unlimited practice.' },
+];

@@ -48,6 +48,7 @@ src/audio/    Web Audio synth
 src/games/    One folder per game: sim (physics), render, bot (demo screen and tests), index
 src/ui/       React shell: cabinet, HUD frame, modals, share sheet, Creator Mode
 tests/        Vitest
+landing/      Marketing page: a separate package and Worker, see landing/README.md
 ```
 
 - `session.ts` runs one game from coin drop to freeze-frame. React mounts it and gets a result back; nothing per-frame goes through React state.
