@@ -1,0 +1,50 @@
+import { crc32, deflateSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+import { buildApng } from '../src/engine/apng';
+import { dateSeed } from '../src/engine/schedule';
+import { shareText } from '../src/engine/share';
+import { GAMES } from '../src/games';
+
+describe('share card', () => {
+  const base = { seed: dateSeed('2026-12-22'), cleared: false, tryNumber: 2, link: 'playquarter.com/#g=abc', withGhost: true };
+
+  it('matches the agreed format', () => {
+    expect(shareText({ ...base, def: GAMES.downhill, score: 1840, reason: 'crash' })).toBe(
+      'QUARTER #001 | Downhill\n1,840m 🌲🌲🌲🌲💀 (Try 2/3)\nBeat my ghost: playquarter.com/#g=abc',
+    );
+  });
+
+  it('leaves out the try count in free play', () => {
+    const text = shareText({ ...base, def: GAMES.downhill, score: 10, reason: 'crash', tryNumber: null, seed: { kind: 'practice', n: 1 } });
+    expect(text).toContain('QUARTER PRACTICE | Downhill');
+    expect(text).not.toContain('Try');
+  });
+});
+
+it('builds an animated PNG with valid checksums and sequence numbers', () => {
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc32(body), body.length + 4);
+    return out;
+  };
+  const still = (shade: number) => {
+    const head = Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0, 0, 0]);
+    return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(Buffer.from([0, shade]))), chunk('IEND', Buffer.alloc(0))]);
+  };
+  const file = Buffer.concat(buildApng([0, 128, 255].map((s) => ({ png: new Uint8Array(still(s)), delayMs: 100 }))));
+  const names: string[] = [];
+  const sequence: number[] = [];
+  for (let at = 8; at < file.length; ) {
+    const len = file.readUInt32BE(at);
+    const name = file.toString('latin1', at + 4, at + 8);
+    names.push(name);
+    if (name === 'fcTL' || name === 'fdAT') sequence.push(file.readUInt32BE(at + 8));
+    expect(file.readUInt32BE(at + 8 + len)).toBe(crc32(file.subarray(at + 4, at + 8 + len)));
+    at += 12 + len;
+  }
+  expect(names).toEqual(['IHDR', 'acTL', 'fcTL', 'IDAT', 'fcTL', 'fdAT', 'fcTL', 'fdAT', 'IEND']);
+  expect(sequence).toEqual([0, 1, 2, 3, 4]);
+});
