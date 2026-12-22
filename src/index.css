@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-mono: 'Lucida Console', 'DejaVu Sans Mono', Menlo, Consolas, ui-monospace, monospace;
+  --color-desk: var(--desk);
+  --color-face: var(--face);
+  --color-hi: var(--hi);
+  --color-lo: var(--lo);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-title: var(--title);
+  --color-title-ink: var(--title-ink);
+  --color-field: var(--field);
+  --color-led: var(--led);
+  --color-led-ink: var(--led-ink);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+}
+
+:root {
+  --desk: #008080;
+  --face: #c0c0c0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  background: var(--desk);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+@utility raised {
+  box-shadow:
+    inset -1px -1px 0 var(--edge),
+    inset 1px 1px 0 var(--hi),
+    inset -2px -2px 0 var(--lo);
+}
+
+@utility sunken {
+  box-shadow:
+    inset 1px 1px 0 var(--lo),
+    inset -1px -1px 0 var(--hi),
+    inset 2px 2px 0 var(--edge);
+}
+
+@utility pixelated {
+  image-rendering: pixelated;
+}
+
+/* The play area owns every gesture while a run is on. */
+@utility game-zone {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+
+@utility scanlines {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply raised bg-face text-ink inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-3 text-sm;
+  }
+  .btn:active:not(:disabled),
+  .btn[aria-pressed='true'] {
+    @apply sunken;
+  }
+  .btn:active:not(:disabled) > * {
+    transform: translate(1px, 1px);
+  }
+  .btn:disabled {
+    @apply text-lo cursor-default;
+  }
+  .btn-coin {
+    @apply bg-accent text-accent-ink;
+  }
+  :focus-visible {
+    outline: 1px dotted currentColor;
+    outline-offset: -5px;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+}

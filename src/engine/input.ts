@@ -18,12 +18,15 @@ const LEFT_KEYS = new Set(['ArrowLeft', 'KeyA', 'KeyZ']);
 const RIGHT_KEYS = new Set(['ArrowRight', 'KeyD', 'KeyM']);
 const GAME_KEYS = new Set([...LEFT_KEYS, ...RIGHT_KEYS, 'Space', 'ArrowUp', 'ArrowDown']);
 
+const onButton = (e: Event): boolean => e.target instanceof Element && e.target.closest('button') !== null;
+
 /**
  * Merges touch, mouse and keyboard into one InputFrame per physics tick. Quick
  * presses are latched, so a tap that starts and ends between ticks still counts.
  */
 export class InputController {
   private readonly canvas: HTMLCanvasElement;
+  private readonly zone: HTMLElement;
   private readonly pointers = new Map<number, Pointer>();
   private readonly keys = new Set<string>();
   private readonly abort = new AbortController();
@@ -35,22 +38,24 @@ export class InputController {
   private toggles = 0;
   private hover: { x: number; y: number } | null = null;
 
-  constructor(canvas: HTMLCanvasElement) {
+  /** `zone` may be larger than the canvas, so thumbs can rest below the picture. */
+  constructor(canvas: HTMLCanvasElement, zone: HTMLElement) {
     this.canvas = canvas;
+    this.zone = zone;
     const signal = this.abort.signal;
     const opts = { signal, passive: false };
-    canvas.addEventListener('pointerdown', this.onDown, opts);
-    canvas.addEventListener('pointermove', this.onMove, opts);
-    canvas.addEventListener('pointerup', this.onUp, opts);
-    canvas.addEventListener('pointercancel', this.onCancel, opts);
-    canvas.addEventListener('pointerleave', () => (this.hover = null), opts);
+    zone.addEventListener('pointerdown', this.onDown, opts);
+    zone.addEventListener('pointermove', this.onMove, opts);
+    zone.addEventListener('pointerup', this.onUp, opts);
+    zone.addEventListener('pointercancel', this.onCancel, opts);
+    zone.addEventListener('pointerleave', () => (this.hover = null), opts);
     // touch-action covers most browsers; iOS Safari also needs these cancelled
     // to rule out scrolling, pull-to-refresh, double-tap zoom and the loupe.
     const block = (e: Event): void => {
-      if (e.cancelable) e.preventDefault();
+      if (e.cancelable && !onButton(e)) e.preventDefault();
     };
     for (const type of ['touchstart', 'touchmove', 'touchend', 'dblclick', 'gesturestart', 'contextmenu', 'selectstart']) {
-      canvas.addEventListener(type, block, opts);
+      zone.addEventListener(type, block, opts);
     }
     window.addEventListener('keydown', this.onKeyDown, opts);
     window.addEventListener('keyup', this.onKeyUp, opts);
@@ -81,12 +86,13 @@ export class InputController {
   private locate(e: PointerEvent): { x: number; y: number } {
     const r = this.canvas.getBoundingClientRect();
     return {
-      x: clamp(((e.clientX - r.left) / r.width) * VIEW_W, 0, VIEW_W - 0.01),
-      y: clamp(((e.clientY - r.top) / r.height) * VIEW_H, 0, VIEW_H - 0.01),
+      x: ((e.clientX - r.left) / r.width) * VIEW_W,
+      y: ((e.clientY - r.top) / r.height) * VIEW_H,
     };
   }
 
   private readonly onDown = (e: PointerEvent): void => {
+    if (onButton(e)) return;
     e.preventDefault();
     if (e.pointerType === 'mouse' && e.button !== 0) {
       if (e.button === 2) this.toggles++;
@@ -94,7 +100,7 @@ export class InputController {
     }
     const at = this.locate(e);
     try {
-      this.canvas.setPointerCapture(e.pointerId);
+      this.zone.setPointerCapture(e.pointerId);
     } catch {
       // The pointer already lifted; the latches below still register the tap.
     }

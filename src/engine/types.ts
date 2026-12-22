@@ -25,7 +25,7 @@ export interface InputFrame {
   action: boolean;
   /** Any finger or mouse button is down on the canvas. */
   touching: boolean;
-  /** Tap or click positions released this tick, in logical pixels. */
+  /** Tap or click positions released this tick, in logical pixels. May lie outside the view. */
   taps: readonly { x: number; y: number }[];
   /** How many times the orientation toggle was pressed this tick. */
   toggles: number;
