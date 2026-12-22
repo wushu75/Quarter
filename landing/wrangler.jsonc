@@ -3,6 +3,11 @@
   "name": "quarter-landing",
   "compatibility_date": "2026-12-17",
   "observability": { "enabled": true },
+  // Attaches the domain and creates its DNS record on deploy. Keep it the same as SITE_URL in
+  // src/config.ts. Never put quarterrun.com itself here: that is the game.
+  "routes": [{ "pattern": "about.quarterrun.com", "custom_domain": true }],
+  // Setting routes turns the workers.dev address off unless this is on.
+  "workers_dev": true,
   // Needed by `wrangler preview`, which Workers Builds runs on every branch. It may stay empty.
   "previews": {},
   // Static files only, so there is no Worker script.

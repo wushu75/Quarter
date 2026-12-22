@@ -20,7 +20,7 @@ npm run preview  # serves dist/ at http://localhost:4173
 npm run deploy   # npm run build && npx wrangler deploy
 ```
 
-Then add the domain in `SITE_URL` under the `quarter-landing` Worker's Domains. Do not use `quarterrun.com` itself: that is the game.
+This also connects `about.quarterrun.com`, which is set under `routes` in `wrangler.jsonc`. To move the page, change it there and in `SITE_URL` in `src/config.ts`. Do not use `quarterrun.com` itself: that is the game.
 
 To deploy on every push instead, connect this repository to the `quarter-landing` Worker in Workers Builds with root directory `landing`, build command `npm run build` and deploy command `npx wrangler deploy`. For Cloudflare Pages, use the same root and build command, with `dist` as the output folder.
 
