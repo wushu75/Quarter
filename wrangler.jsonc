@@ -2,6 +2,8 @@
   "name": "quarter",
   "compatibility_date": "2026-12-17",
   "observability": { "enabled": true },
+  // Needed by `wrangler preview`, which Workers Builds runs on every branch. It may stay empty.
+  "previews": {},
   // Static files only, so there is no Worker script.
   "assets": {
     "directory": "./dist",
