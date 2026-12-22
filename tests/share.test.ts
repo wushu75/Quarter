@@ -1,7 +1,8 @@
 import { crc32, deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { buildApng } from '../src/engine/apng';
-import { dateSeed } from '../src/engine/schedule';
+import { SHARE_CARD } from '../landing/src/copy';
+import { dailyGame, dateSeed } from '../src/engine/schedule';
 import { SITE, linkOrigin, shareText, worthSharing } from '../src/engine/share';
 import { GAMES } from '../src/games';
 
@@ -18,6 +19,15 @@ describe('share card', () => {
     const text = shareText({ ...base, def: GAMES.downhill, score: 10, reason: 'crash', tryNumber: null, seed: { kind: 'practice', n: 1 } });
     expect(text).toContain('QUARTER PRACTICE | Downhill');
     expect(text).not.toContain('Try');
+  });
+});
+
+describe('landing page sample card', () => {
+  it('is what the game would really share that day', () => {
+    const date = '2026-12-24';
+    const link = SHARE_CARD.split('Beat my ghost: ')[1] ?? '';
+    const def = GAMES[dailyGame(date)];
+    expect(shareText({ def, seed: dateSeed(date), score: 2140, reason: 'eaten', cleared: true, tryNumber: 2, link, withGhost: true })).toBe(SHARE_CARD);
   });
 });
 

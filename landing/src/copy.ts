@@ -40,3 +40,11 @@ export const FAQ: readonly { q: string; a: string }[] = [
   { q: 'When does the new game drop?', a: 'Every day at midnight UTC, rotating across Downhill, Slice, and Bumper.' },
   { q: 'What is Quarter Club?', a: 'An optional upcoming supporter pass for the full historical archive, extra retro skins, and unlimited practice.' },
 ];
+
+/**
+ * The sample score card: a cleared Downhill run on 24 December 2026, ended by the Yeti.
+ * tests/share.test.ts checks it against the game's own formatter and schedule.
+ */
+export const SHARE_CARD = `QUARTER #002 | Downhill
+2,140m 🌲🌲🌲🌲🌲🏅👹 (Try 2/3)
+Beat my ghost: quarterrun.com/#g=VYoBSA...`;
