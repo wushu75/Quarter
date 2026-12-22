@@ -1,0 +1,173 @@
+@import 'tailwindcss';
+
+/* Inline, so that a data-skin attribute works on any element, not only the root. */
+@theme inline {
+  --font-mono: 'Lucida Console', 'DejaVu Sans Mono', Menlo, Consolas, ui-monospace, monospace;
+  --color-desk: var(--desk);
+  --color-face: var(--face);
+  --color-hi: var(--hi);
+  --color-lo: var(--lo);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-link: var(--link);
+  --color-title: var(--title);
+  --color-title-ink: var(--title-ink);
+  --color-field: var(--field);
+  --color-led: var(--led);
+  --color-led-ink: var(--led-ink);
+  --color-led-note: var(--led-note);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-cab: var(--cab);
+  --color-marquee: var(--marquee);
+  --color-marquee-ink: var(--marquee-ink);
+}
+
+/* The two retro palettes match src/engine/skins.ts in the game. */
+[data-skin='win95'] {
+  --desk: #008080;
+  --face: #c0c0c0;
+  --hi: #ffffff;
+  --lo: #808080;
+  --edge: #000000;
+  --ink: #000000;
+  --muted: #404040;
+  --link: #000080;
+  --title: #000080;
+  --title-ink: #ffffff;
+  --field: #ffffff;
+  --led: #1a0505;
+  --led-ink: #ff3b30;
+  --led-note: #ffb000;
+  --accent: #facc15;
+  --accent-ink: #000000;
+  --cab: #1c2b9c;
+  --marquee: #e02020;
+  --marquee-ink: #ffe45c;
+}
+
+[data-skin='gameboy'] {
+  --desk: #2f5a2b;
+  --face: #7f9a1c;
+  --hi: #b5c93a;
+  --lo: #2f5a2b;
+  --edge: #0f2a0f;
+  --ink: #0f2a0f;
+  --muted: #0f2a0f;
+  --link: #0f2a0f;
+  --title: #0f2a0f;
+  --title-ink: #b5c93a;
+  --field: #b5c93a;
+  --led: #0f2a0f;
+  --led-ink: #b5c93a;
+  --led-note: #b5c93a;
+  --accent: #b5c93a;
+  --accent-ink: #0f2a0f;
+  --cab: #2f5a2b;
+  --marquee: #0f2a0f;
+  --marquee-ink: #b5c93a;
+}
+
+[data-skin='crt'] {
+  --desk: #020a04;
+  --face: #0a2a12;
+  --hi: #1fa84a;
+  --lo: #020a04;
+  --edge: #12602a;
+  --ink: #c8ffd8;
+  --muted: #3dff7a;
+  --link: #3dff7a;
+  --title: #12602a;
+  --title-ink: #c8ffd8;
+  --field: #020a04;
+  --led: #020a04;
+  --led-ink: #3dff7a;
+  --led-note: #c8ffd8;
+  --accent: #3dff7a;
+  --accent-ink: #020a04;
+  --cab: #0a2a12;
+  --marquee: #12602a;
+  --marquee-ink: #c8ffd8;
+}
+
+html {
+  background: var(--desk);
+  /* Keeps jump targets clear of the sticky bar. */
+  scroll-padding-top: 4.5rem;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  touch-action: manipulation;
+}
+
+@utility raised {
+  box-shadow:
+    inset -1px -1px 0 var(--edge),
+    inset 1px 1px 0 var(--hi),
+    inset -2px -2px 0 var(--lo),
+    inset 2px 2px 0 var(--hi);
+}
+
+@utility sunken {
+  box-shadow:
+    inset 1px 1px 0 var(--lo),
+    inset -1px -1px 0 var(--hi),
+    inset 2px 2px 0 var(--edge),
+    inset -2px -2px 0 var(--hi);
+}
+
+@utility pixelated {
+  image-rendering: pixelated;
+}
+
+@layer components {
+  .btn {
+    @apply raised bg-face text-ink inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-3 text-sm;
+  }
+  .btn:active,
+  .btn[aria-selected='true'] {
+    @apply sunken;
+  }
+  .btn[aria-selected='true'] {
+    @apply bg-title text-title-ink;
+  }
+  .btn:active > * {
+    transform: translate(1px, 1px);
+  }
+  .btn-coin {
+    @apply bg-accent text-accent-ink;
+  }
+  :focus-visible {
+    outline: 2px dotted currentColor;
+    outline-offset: 2px;
+  }
+  .btn:focus-visible,
+  summary:focus-visible {
+    outline-offset: -7px;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
+  }
+}
