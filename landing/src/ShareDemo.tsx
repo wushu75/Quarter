@@ -1,6 +1,6 @@
 import { SKINS } from '../../src/engine/skins';
 import { DemoScreen } from './DemoScreen';
-import { GAME_COPY } from './copy';
+import { GAME_COPY, SHARE_CARD } from './copy';
 import { PixelText, Window } from './pixels';
 import { useLook } from './skin';
 
@@ -24,11 +24,7 @@ function Chat() {
   return (
     <div className="sunken bg-field flex flex-1 flex-col justify-center gap-3 p-4">
       <div className="border-edge bg-accent text-accent-ink relative ml-auto max-w-[24rem] border-2 p-3 text-[13px] leading-relaxed sm:text-sm">
-        <p>QUARTER #001 | Downhill</p>
-        <p>
-          2,140m <span aria-hidden>🌲🌲🌲🏔️</span> (Try 2/3)
-        </p>
-        <p className="break-words">Beat my ghost: quarterrun.com/#g=WE4BBA...</p>
+        <p className="break-words whitespace-pre-line">{SHARE_CARD}</p>
         <Tail className="right-4 fill-accent" />
       </div>
       <div className="border-edge bg-face text-ink relative mt-3 mr-auto border-2 p-3 text-[13px] sm:text-sm">
