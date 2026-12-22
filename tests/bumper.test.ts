@@ -45,6 +45,16 @@ describe('bumper', () => {
     }
   });
 
+  it('charges while a finger is held anywhere, and launches on release', () => {
+    const sim = new BumperSim(seedFor(0));
+    // A finger on the left half of the screen, far from the plunger.
+    for (let i = 0; i < 30; i++) sim.step({ ...IDLE_INPUT, touching: true, left: true, pointer: { x: 20, y: 60 } });
+    expect(sim.ball).toBe('ready');
+    expect(sim.charge).toBeGreaterThan(0.5);
+    sim.step(IDLE_INPUT);
+    expect(sim.ball).toBe('live');
+  });
+
   it('never lets the ball through a wall, and replays identically', () => {
     const play = (i: number) => {
       const sim = new BumperSim(seedFor(i));

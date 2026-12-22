@@ -22,14 +22,35 @@ const settle = (sim: SliceSim, ticks = 200) => {
 const counts = (sim: SliceSim, kind: number) => sim.grid.filter((c) => c === kind).length;
 
 describe('slice', () => {
-  it('starts each date with the same 4 to 6 orbs', () => {
-    const seen = new Set<number>();
-    for (let i = 0; i < 60; i++) {
+  it('starts each weekday with the same 3 or 4 orbs, and each weekend day with 5', () => {
+    const weekday = new Set<number>();
+    const weekend = new Set<number>();
+    for (let i = 0; i < 400; i++) {
       const a = new SliceSim(seedFor(i));
       expect(a.orbs).toEqual(new SliceSim(seedFor(i)).orbs);
-      seen.add(a.orbs.length);
+      const day = new Date(`${addDays('2026-12-22', i)}T00:00:00Z`).getUTCDay();
+      (day === 0 || day === 6 ? weekend : weekday).add(a.orbs.length);
     }
-    expect([...seen].sort()).toEqual([4, 5, 6]);
+    expect([...weekday].sort()).toEqual([3, 4]);
+    expect([...weekend]).toEqual([5]);
+  });
+
+  it('keeps practice layouts to 3 or 4 orbs', () => {
+    const seen = new Set<number>();
+    for (let n = 0; n < 200; n++) seen.add(new SliceSim(seedString({ kind: 'practice', n }, 'slice')).orbs.length);
+    expect([...seen].sort()).toEqual([3, 4]);
+  });
+
+  it('builds vertical walls 20% faster than horizontal ones', () => {
+    const grown = (toggles: number) => {
+      const sim = new SliceSim('x');
+      park(sim, [[2, 2]]);
+      sim.step({ ...tapCell(14, 18), toggles });
+      for (let i = 1; i < 40; i++) sim.step(IDLE_INPUT);
+      return sim.wall!.arms[0].cells.length - 1;
+    };
+    expect(grown(1)).toBe(10);
+    expect(grown(0)).toBe(12);
   });
 
   it('captures the side with no orbs, wall included', () => {
@@ -68,12 +89,38 @@ describe('slice', () => {
     expect(counts(sim, GROWING)).toBe(0);
   });
 
+  it('costs one life when both halves are hit on the same tick', () => {
+    const sim = new SliceSim('x');
+    park(sim, [[9, 18]]);
+    sim.step(tapCell(9, 18));
+    expect(sim.wall).toBeNull();
+    expect(sim.lives).toBe(2);
+    expect(counts(sim, OPEN)).toBe(COLS * ROWS);
+  });
+
+  it('costs one life when the halves are hit at different times', () => {
+    const sim = new SliceSim('x');
+    park(sim, [[9, 22], [9, 8]]);
+    sim.step(tapCell(9, 18));
+    while (sim.wall?.arms[1].state === 'growing') sim.step(IDLE_INPUT);
+    expect(sim.lives).toBe(2);
+    expect(sim.wall?.arms[0].state).toBe('growing');
+    settle(sim);
+    expect(sim.wall).toBeNull();
+    expect(sim.lives).toBe(2);
+    expect(counts(sim, FILLED)).toBe(0);
+    // The next wall is a new attempt, so it can cost another.
+    sim.step(tapCell(9, 8));
+    expect(sim.lives).toBe(1);
+  });
+
   it('ends after three hits', () => {
     const sim = new SliceSim('x');
     park(sim, [[9, 30]]);
-    for (let i = 0; i < 4 && !sim.over; i++) {
+    for (const left of [2, 1, 0]) {
       sim.step(tapCell(9, 30));
       settle(sim, 60);
+      expect(sim.lives).toBe(left);
     }
     expect(sim.over).toBe('lives');
     expect(sim.lives).toBe(0);

@@ -1,6 +1,7 @@
 import { DT, RUN_SECONDS, RUN_TICKS } from '../../engine/loop';
 import { Particles } from '../../engine/particles';
 import { Rng } from '../../engine/prng';
+import { isWeekendSeed } from '../../engine/schedule';
 import type { EndReason, GameSim, GhostFrame, InputFrame, Sfx } from '../../engine/types';
 
 export const CELL = 8;
@@ -12,8 +13,8 @@ export const GOAL = 75;
 export const LIVES = 3;
 export const ORB_R = 4;
 
-/** Wall tips advance one cell every this many ticks. */
-export const GROW_TICKS = 4;
+/** Wall tip speed in cells per second. Vertical cuts have further to go, so they build 20% faster. */
+export const GROW_RATE = { horizontal: 15, vertical: 18 } as const;
 /** Collision box half-size: a touch under the drawn radius, so near misses feel fair. */
 const BOX = 3.4;
 
@@ -39,6 +40,8 @@ export interface Wall {
   row: number;
   vertical: boolean;
   age: number;
+  /** Set once this wall has cost a heart. It can never cost a second. */
+  charged: boolean;
   arms: [Arm, Arm];
 }
 
@@ -69,7 +72,7 @@ export class SliceSim implements GameSim {
 
   constructor(seed: string) {
     const rng = new Rng(seed);
-    const count = rng.int(4, 6);
+    const count = isWeekendSeed(seed) ? 5 : rng.int(3, 4);
     // Fewer orbs move faster, which evens out the difficulty from day to day.
     const pace = 112 - count * 5;
     while (this.orbs.length < count) {
@@ -141,7 +144,7 @@ export class SliceSim implements GameSim {
     this.lastCol = col;
     this.lastRow = row;
     this.wall = {
-      col, row, vertical: this.vertical, age: 0,
+      col, row, vertical: this.vertical, age: 0, charged: false,
       arms: [
         { dir: -1, cells: [start], state: 'growing' },
         { dir: 1, cells: [start], state: 'growing' },
@@ -176,8 +179,11 @@ export class SliceSim implements GameSim {
   }
 
   private growWall(wall: Wall): void {
+    // Whole cells grown so far, in integer maths so every browser agrees.
+    const rate = wall.vertical ? GROW_RATE.vertical : GROW_RATE.horizontal;
+    const before = Math.floor((wall.age * rate) / 60);
     wall.age++;
-    if (wall.age % GROW_TICKS === 0) {
+    if (Math.floor((wall.age * rate) / 60) > before) {
       for (const arm of wall.arms) {
         if (arm.state !== 'growing') continue;
         const tip = arm.cells[arm.cells.length - 1] as number;
@@ -228,6 +234,8 @@ export class SliceSim implements GameSim {
       const y = BOARD_Y + Math.floor(c / COLS) * CELL + CELL / 2;
       this.particles.burst({ x, y, count: 2, speed: 45, life: 0.6, size: 1, color: arm.dir < 0 ? 'armA' : 'armB' });
     }
+    if (wall.charged) return;
+    wall.charged = true;
     this.lives--;
     this.hurt = 24;
     this.sfx.push('wallHit');

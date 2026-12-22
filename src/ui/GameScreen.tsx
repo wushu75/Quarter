@@ -16,11 +16,13 @@ interface Props {
   skin: SkinId;
   scanlines: boolean;
   creator: boolean;
+  /** Free play: ending the run leaves at once, without the freeze-frame. */
+  quickQuit: boolean;
   onEnd: (result: SessionResult) => void;
 }
 
 /** Hosts the canvas. Everything that changes per frame bypasses React. */
-export function GameScreen({ def, seed, ghost, skin, scanlines, creator, onEnd }: Props) {
+export function GameScreen({ def, seed, ghost, skin, scanlines, creator, quickQuit, onEnd }: Props) {
   const zoneRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const timeRef = useRef<HTMLCanvasElement>(null);
@@ -43,21 +45,22 @@ export function GameScreen({ def, seed, ghost, skin, scanlines, creator, onEnd }
     const outline = creator ? '#000000' : undefined;
     const time = createReadout(timeRef.current, creator ? 16 : 6, outline);
     const score = createReadout(scoreRef.current, creator ? 7 : 6, outline);
-    const note = createReadout(noteRef.current, creator ? 4 : 3, outline);
+    const note = createReadout(noteRef.current, 4, outline);
     const ink = creator ? '#ffffff' : colors['led-ink'];
+    const noteInk = creator ? '#ffffff' : colors['led-note'];
     let lastVertical: boolean | null = null;
     const onHud = (hud: Hud): void => {
       time.set(hud.time, hud.hurry ? '#ff5a4d' : ink);
       score.set(hud.score, ink);
       if (hud.delta) note.set(`${hud.ahead ? 'AHEAD' : 'BEHIND'} ${hud.delta}`, hud.ahead ? '#4dff88' : '#ff7a6b');
-      else note.set(hud.note, ink);
+      else note.set(hud.note, noteInk);
       if (hud.vertical !== lastVertical && hud.vertical !== null) {
         lastVertical = hud.vertical;
         setVertical(hud.vertical);
       }
     };
     const session = new GameSession({
-      canvas, zone, def, seed, ghost, skin, creator, onHud,
+      canvas, zone, def, seed, ghost, skin, creator, quickQuit, onHud,
       onPause: setPaused,
       onEnd: (result) => endRef.current(result),
     });
@@ -66,7 +69,7 @@ export function GameScreen({ def, seed, ghost, skin, scanlines, creator, onEnd }
       session.dispose();
       sessionRef.current = null;
     };
-  }, [def, seed, ghost, skin, creator]);
+  }, [def, seed, ghost, skin, creator, quickQuit]);
 
   const picture = <canvas ref={canvasRef} data-testid="game" className="pixelated block h-full w-full" aria-label={`${def.name} playfield`} />;
 
@@ -147,9 +150,9 @@ export function GameScreen({ def, seed, ghost, skin, scanlines, creator, onEnd }
         <div className="flex h-14 items-stretch gap-1">
           <div className="sunken bg-led flex min-w-0 flex-1 items-center justify-between gap-2 px-3">
             <canvas ref={timeRef} data-testid="timer" />
-            <div className="flex min-w-0 flex-col items-end gap-1.5">
+            <div className="flex min-w-0 flex-col items-end gap-2">
               <canvas ref={scoreRef} />
-              <canvas ref={noteRef} />
+              <canvas ref={noteRef} className="pixelated" />
             </div>
           </div>
           <div className="self-center">{pauseButton}</div>

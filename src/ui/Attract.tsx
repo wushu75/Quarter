@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { isTouchDevice } from '../engine/input';
 import { FixedLoop } from '../engine/loop';
 import { CANVAS_SCALE } from '../engine/session';
 import type { SkinId } from '../engine/skins';
@@ -15,6 +16,7 @@ export function Attract({ def, skin, active }: { def: GameDef; skin: SkinId; act
     canvas.height = VIEW_H * CANVAS_SCALE;
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
+    const touch = isTouchDevice();
     let round = 0;
     let wait = 0;
     let sim = def.create(`attract-${round}`);
@@ -29,7 +31,7 @@ export function Attract({ def, skin, active }: { def: GameDef; skin: SkinId; act
     const render = (alpha: number): void => {
       ctx.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, 0, 0);
       ctx.imageSmoothingEnabled = false;
-      def.render(ctx, sim, { alpha, skin, ghost: null });
+      def.render(ctx, sim, { alpha, skin, ghost: null, touch });
     };
     for (let i = 0; i < 240 && !sim.over; i++) step();
     render(1);

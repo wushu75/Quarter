@@ -3,7 +3,7 @@
 The Wordle ritual applied to classic 1990s micro-arcade runs. Every day at midnight UTC, every player worldwide gets the exact same physics-seeded 90-second arcade level.
 
 - **Downhill** (Mon, Thu, Sun): ski past 2,000m. The Yeti joins you at 1,500m.
-- **Slice** (Tue, Fri): wall off 75% of the board from the bouncing orbs.
+- **Slice** (Tue, Fri): wall off 75% of the board from the bouncing orbs. Weekday dates have 3 or 4 orbs, weekend dates have 5.
 - **Bumper** (Wed, Sat): beat the day's pinball target score.
 
 Players get three Quarters (tries) a day. There is no login, no backend, and no image or audio files: sprites, the pixel font and every sound are generated in code.
@@ -21,28 +21,22 @@ npm run build      # type-checks, then writes dist/
 npm run preview    # serves dist/ at http://localhost:4173
 ```
 
-To test on a phone, run `npm run dev -- --host` and open the network address. Clipboard, sharing and clip sharing need HTTPS, so test those on a Cloudflare preview URL.
+To test on a phone, run `npm run dev -- --host` and open the network address. Clipboard, sharing and clip sharing need HTTPS, so test those on a deployed copy. Deployed copies always put `quarterrun.com` in share links; only local builds link to themselves.
 
 To try any date or game, open Settings, turn on **Quarter Club Preview**, then use **Archive** on the home screen. Clearing site data gives you your three Quarters back.
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare Workers
 
-From Git: in the Cloudflare dashboard create a Pages project from this repository with
-
-| Setting | Value |
-| --- | --- |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Environment variable | `NODE_VERSION` = `22` |
-
-Or from your machine:
+The build is a folder of static files, so the Worker needs no script:
 
 ```sh
 npm run build
-npx wrangler pages deploy dist --project-name quarter
+npx wrangler deploy --assets dist --name quarter --compatibility-date 2026-12-22
 ```
 
-Then add `playquarter.com` under the project's Custom domains. `public/_headers` sets caching and a strict content security policy.
+If your Worker has another name, use that in place of `quarter`. To deploy from Git instead, give the Worker the same build and deploy commands in the Cloudflare dashboard.
+
+Then add `quarterrun.com` under the Worker's Domains. `public/_headers` sets caching and a strict content security policy. To count visits, follow the Cloudflare Web Analytics comment in `index.html`.
 
 **Before launch**, set `EPOCH_DATE` in `src/engine/prng.ts` to launch day, so that day is Quarter #001.
 

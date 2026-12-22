@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { synth } from '../audio/synth';
 import { decodeGhost, encodeGhost, ghostFromHash } from '../engine/ghost';
 import type { Ghost, RunSeed } from '../engine/ghost';
+import { isTouchDevice } from '../engine/input';
 import { dateFromDayIndex, formatPuzzleNumber, msUntilNextUtcDay, puzzleNumber, utcDateString } from '../engine/prng';
 import { dailyGame, dateSeed } from '../engine/schedule';
 import type { SessionResult } from '../engine/session';
+import { worthSharing } from '../engine/share';
 import { shellColors } from '../engine/skins';
 import { liveStreak, loadSave, quartersLeft, recordRun, spendQuarter, writeSave } from '../engine/storage';
 import type { SaveData, Settings } from '../engine/storage';
@@ -153,6 +155,11 @@ export function App() {
   const onEnd = useCallback(
     (result: SessionResult): void => {
       if (!run) return;
+      if (!worthSharing({ daily: run.daily !== null, score: result.score, reason: result.reason })) {
+        result.clip.release();
+        setRun(null);
+        return;
+      }
       const ghost: Ghost = {
         game: run.game, seed: run.seed, tag: settings.tag, score: result.score, reason: result.reason,
         cleared: result.cleared, endTick: result.endTick, frames: result.frames,
@@ -179,6 +186,7 @@ export function App() {
         skin={settings.skin}
         scanlines={settings.scanlines}
         creator={settings.creator}
+        quickQuit={run.daily === null}
         onEnd={onEnd}
       />
     );
@@ -187,7 +195,7 @@ export function App() {
   const def = GAMES[game];
   const record = save.days[today];
   const streak = liveStreak(save, today);
-  const touch = matchMedia('(pointer: coarse)').matches;
+  const touch = isTouchDevice();
 
   const dropChallenge = (): void => {
     history.replaceState(null, '', location.pathname + location.search);
@@ -253,16 +261,16 @@ export function App() {
               <PixelText text="DEMO" size={1} />
             </span>
           </div>
-          <div className="flex items-end justify-between gap-3">
+          <div className="flex flex-col gap-2">
             <div>
               <PixelText text={def.name} size={4} />
               <p className="mt-2 text-sm">{def.goal}.</p>
             </div>
             {record && record.runs.length > 0 && (
-              <p className="text-right text-sm">
-                <span className="text-muted block text-xs">Best today</span>
-                {def.formatScore(record.best)}
-                {record.cleared && <strong className="text-good block text-xs">CLEARED</strong>}
+              <p className="sunken bg-field flex items-baseline gap-3 px-3 py-1.5 text-sm whitespace-nowrap" data-testid="today">
+                <span className="text-muted text-xs">Today</span>
+                <span className="flex-1">{def.formatScore(record.best)}</span>
+                {record.cleared && <strong className="text-good text-xs">CLEARED</strong>}
               </p>
             )}
           </div>

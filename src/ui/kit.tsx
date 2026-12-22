@@ -71,6 +71,18 @@ export function ClubBadge() {
   return <span className="border-current border px-1 py-px text-[10px] leading-none whitespace-nowrap">CLUB PREVIEW</span>;
 }
 
+/** Marks a cleared day. Gold, so it cannot be mistaken for a day that was only played. */
+export function ClearBadge() {
+  return (
+    <span className="bg-accent text-accent-ink border-edge inline-flex items-center gap-1 border px-1 py-0.5">
+      <svg aria-hidden width="9" height="9" viewBox="0 0 9 9" shapeRendering="crispEdges" fill="currentColor">
+        <path d="M4 0h1v2h1v1h3v1H8v1H7v1h1v3H7V8H6V7H3v1H2v1H1V6h1V5H1V4H0V3h3V2h1z" />
+      </svg>
+      <PixelText text="CLEAR" size={1} />
+    </span>
+  );
+}
+
 export function Toggle({ label, note, on, onChange }: { label: string; note?: string; on: boolean; onChange: (on: boolean) => void }) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">

@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { cleanTag } from '../engine/ghost';
 import { addDays, dayIndex, formatPuzzleNumber, isValidDateString, puzzleNumber } from '../engine/prng';
 import { dailyGame } from '../engine/schedule';
+import { SITE } from '../engine/share';
 import { SKINS, shellColors } from '../engine/skins';
 import { liveStreak } from '../engine/storage';
 import type { SaveData, Settings } from '../engine/storage';
 import { GAME_IDS } from '../engine/types';
 import type { GameId } from '../engine/types';
 import { GAMES } from '../games';
-import { ClubBadge, Modal, PixelText, Toggle } from './kit';
+import { ClearBadge, ClubBadge, Modal, PixelText, Toggle } from './kit';
 
 export function TagField({ value, onChange }: { value: string; onChange: (tag: string) => void }) {
   return (
@@ -70,6 +71,11 @@ export function SettingsModal({ settings, onChange, onClose }: { settings: Setti
         onChange={(clubPreview) => onChange({ clubPreview })}
       />
       <TagField value={settings.tag} onChange={(tag) => onChange({ tag })} />
+      <p className="text-center text-xs">
+        <a className="inline-flex min-h-11 items-center underline" href={`mailto:hello@${SITE}`}>
+          Feedback / Contact
+        </a>
+      </p>
     </Modal>
   );
 }
@@ -140,12 +146,12 @@ export function StatsModal({ save, today, onClose }: { save: SaveData; today: st
   const tiles = [
     ['Played', dates.length],
     ['Cleared', cleared],
-    ['Streak', liveStreak(save, today)],
+    ['Daily streak', liveStreak(save, today)],
     ['Best streak', save.streak.max],
   ] as const;
   return (
     <Modal title="YOUR RECORD" onClose={onClose}>
-      <dl className="grid grid-cols-4 gap-1 text-center">
+      <dl className="grid grid-cols-2 gap-1 text-center min-[430px]:grid-cols-4">
         {tiles.map(([label, value]) => (
           <div key={label} className="sunken bg-field flex flex-col-reverse items-center gap-1 p-2">
             <dt className="text-[10px]">{label}</dt>
@@ -163,11 +169,11 @@ export function StatsModal({ save, today, onClose }: { save: SaveData; today: st
             const day = save.days[date];
             if (!day) return null;
             return (
-              <li key={date} className="flex justify-between gap-2 py-1">
+              <li key={date} className="flex items-center justify-between gap-2 py-1">
                 <span>#{formatPuzzleNumber(puzzleNumber(date))}</span>
                 <span className="flex-1">{GAMES[day.game].name}</span>
                 <span>{day.runs.length ? GAMES[day.game].formatScore(day.best) : 'No score'}</span>
-                <span className="w-12 text-right">{day.cleared ? 'CLEAR' : ''}</span>
+                <span className="flex w-14 justify-end">{day.cleared ? <ClearBadge /> : <span className="text-muted">Played</span>}</span>
               </li>
             );
           })}

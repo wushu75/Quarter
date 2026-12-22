@@ -70,6 +70,8 @@ export interface RenderOptions {
   alpha: number;
   skin: SkinId;
   ghost: GhostView | null;
+  /** Words on-screen prompts for fingers instead of a keyboard. */
+  touch: boolean;
 }
 
 /** Everything the shell needs to know about a game. */
