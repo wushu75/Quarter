@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { encodeGhost, ghostHash } from '../engine/ghost';
+import { ghostHash } from '../engine/ghost';
 import type { Ghost } from '../engine/ghost';
+import { isTouchDevice } from '../engine/input';
 import { exportClip } from '../engine/recorder';
 import type { Clip } from '../engine/recorder';
 import type { SessionResult } from '../engine/session';
-import { SITE, runTitle, shareText } from '../engine/share';
+import { SITE, linkOrigin, runTitle, shareText } from '../engine/share';
 import type { SkinId } from '../engine/skins';
 import { GAMES } from '../games';
 import { Coins, Modal, PixelText, Toggle } from './kit';
@@ -54,12 +55,7 @@ async function nativeShare(data: ShareData): Promise<boolean> {
   }
 }
 
-const onPhone = (): boolean => 'share' in navigator && matchMedia('(pointer: coarse)').matches;
-
-function host(): string {
-  // On the real site this is playquarter.com; previews keep links that work there.
-  return ['localhost', '127.0.0.1'].includes(location.hostname) ? SITE : location.host;
-}
+const onPhone = (): boolean => 'share' in navigator && isTouchDevice();
 
 export function ShareModal(props: Props) {
   const { ghost, result, rival, tryNumber, quartersLeft, best, creator, skin } = props;
@@ -73,7 +69,7 @@ export function ShareModal(props: Props) {
   const hash = useMemo(() => ghostHash(ghost), [ghost]);
   const card = shareText({
     def, seed: ghost.seed, score: ghost.score, reason: ghost.reason, cleared: ghost.cleared, tryNumber,
-    link: withGhost ? `${host()}/${hash}` : host(),
+    link: withGhost ? `${SITE}/${hash}` : SITE,
     withGhost,
   });
   const preview = withGhost ? card.replace(/(#g=.{6}).*$/s, '$1...') : card;
@@ -122,7 +118,7 @@ export function ShareModal(props: Props) {
   };
 
   const challenge = async (): Promise<void> => {
-    const url = `${location.origin}${location.pathname}#g=${encodeGhost(ghost)}`;
+    const url = `${linkOrigin(location, import.meta.env.DEV)}/${hash}`;
     if (onPhone() && (await nativeShare({ title: 'Quarter', text: `Beat my ghost: ${def.formatScore(ghost.score)} on ${def.name}`, url }))) return;
     await copy(url, 'Challenge link copied');
   };

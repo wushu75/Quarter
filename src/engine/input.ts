@@ -18,6 +18,9 @@ const LEFT_KEYS = new Set(['ArrowLeft', 'KeyA', 'KeyZ']);
 const RIGHT_KEYS = new Set(['ArrowRight', 'KeyD', 'KeyM']);
 const GAME_KEYS = new Set([...LEFT_KEYS, ...RIGHT_KEYS, 'Space', 'ArrowUp', 'ArrowDown']);
 
+/** Phones and tablets: the main pointer is a finger. */
+export const isTouchDevice = (): boolean => matchMedia('(pointer: coarse)').matches;
+
 const onButton = (e: Event): boolean => e.target instanceof Element && e.target.closest('button') !== null;
 
 /**

@@ -1,6 +1,6 @@
 import { IDLE_INPUT } from '../../engine/types';
 import type { InputFrame } from '../../engine/types';
-import { BOARD_X, BOARD_Y, CELL, COLS, FILLED, GROW_TICKS, OPEN, ROWS } from './sim';
+import { BOARD_X, BOARD_Y, CELL, COLS, FILLED, GROW_RATE, OPEN, ROWS } from './sim';
 import type { SliceSim } from './sim';
 
 /** Every few ticks, looks for a cut that no orb should reach in time. */
@@ -30,7 +30,7 @@ function tryCut(sim: SliceSim, col: number, row: number, vertical: boolean): num
   const solid = (d: number): boolean => sim.at(col + (vertical ? 0 : d), row + (vertical ? d : 0)) === FILLED;
   while (!solid(-up - 1)) up++;
   while (!solid(down + 1)) down++;
-  const time = ((Math.max(up, down) + 2) * GROW_TICKS) / 60;
+  const time = (Math.max(up, down) + 2) / (vertical ? GROW_RATE.vertical : GROW_RATE.horizontal);
   const line = vertical ? BOARD_X + (col + 0.5) * CELL : BOARD_Y + (row + 0.5) * CELL;
   let before = 0;
   for (const o of sim.orbs) {

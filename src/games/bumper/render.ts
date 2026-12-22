@@ -102,7 +102,7 @@ function paintTable(ctx: CanvasRenderingContext2D, sim: BumperSim, c: Colors): v
 }
 
 export function renderBumper(ctx: CanvasRenderingContext2D, sim: BumperSim, opts: RenderOptions): void {
-  const { alpha, skin, ghost } = opts;
+  const { alpha, skin, ghost, touch } = opts;
   const c = colorsFor(skin);
   ctx.drawImage(backdrop(sim, skin, c), 0, 0, VIEW_W, VIEW_H);
 
@@ -168,7 +168,7 @@ export function renderBumper(ctx: CanvasRenderingContext2D, sim: BumperSim, opts
       const h = Math.round(60 * sim.charge);
       ctx.fillRect(LANE_X - 2, REST_Y - 14 - h, 4, h);
     } else if (sim.tick % 40 < 26 && !sim.over) {
-      drawText(ctx, 'HOLD, THEN LET GO', MID, 186, { color: c.gold, align: 'center', outline: c.dark });
+      drawText(ctx, touch ? 'HOLD ANYWHERE TO LAUNCH' : 'HOLD SPACE TO LAUNCH', MID, 186, { color: c.gold, align: 'center', outline: c.dark });
     }
   } else if (sim.ball === 'drained' && !sim.over) {
     drawText(ctx, `DRAINED ${Math.ceil(sim.penalty / 60)}`, MID, 186, { color: c.pink, align: 'center', outline: c.dark });

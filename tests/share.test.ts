@@ -2,15 +2,15 @@ import { crc32, deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { buildApng } from '../src/engine/apng';
 import { dateSeed } from '../src/engine/schedule';
-import { shareText } from '../src/engine/share';
+import { SITE, linkOrigin, shareText, worthSharing } from '../src/engine/share';
 import { GAMES } from '../src/games';
 
 describe('share card', () => {
-  const base = { seed: dateSeed('2026-12-22'), cleared: false, tryNumber: 2, link: 'playquarter.com/#g=abc', withGhost: true };
+  const base = { seed: dateSeed('2026-12-23'), cleared: false, tryNumber: 2, link: `${SITE}/#g=abc`, withGhost: true };
 
   it('matches the agreed format', () => {
     expect(shareText({ ...base, def: GAMES.downhill, score: 1840, reason: 'crash' })).toBe(
-      'QUARTER #001 | Downhill\n1,840m 🌲🌲🌲🌲💀 (Try 2/3)\nBeat my ghost: playquarter.com/#g=abc',
+      'QUARTER #001 | Downhill\n1,840m 🌲🌲🌲🌲💀 (Try 2/3)\nBeat my ghost: quarterrun.com/#g=abc',
     );
   });
 
@@ -19,6 +19,26 @@ describe('share card', () => {
     expect(text).toContain('QUARTER PRACTICE | Downhill');
     expect(text).not.toContain('Try');
   });
+});
+
+describe('challenge links', () => {
+  it('point at the real site from any deployed copy', () => {
+    for (const hostname of ['quarterrun.com', 'www.quarterrun.com', 'preview.example.dev']) {
+      expect(linkOrigin({ origin: `https://${hostname}`, hostname }, false)).toBe('https://quarterrun.com');
+    }
+  });
+
+  it('point at the local copy during development', () => {
+    expect(linkOrigin({ origin: 'http://localhost:4173', hostname: 'localhost' }, false)).toBe('http://localhost:4173');
+    expect(linkOrigin({ origin: 'http://192.168.1.5:5173', hostname: '192.168.1.5' }, true)).toBe('http://192.168.1.5:5173');
+  });
+});
+
+it('skips the share sheet for free play that was ended early or scored nothing', () => {
+  expect(worthSharing({ daily: false, score: 900, reason: 'quit' })).toBe(false);
+  expect(worthSharing({ daily: false, score: 0, reason: 'time' })).toBe(false);
+  expect(worthSharing({ daily: false, score: 900, reason: 'crash' })).toBe(true);
+  expect(worthSharing({ daily: true, score: 0, reason: 'quit' })).toBe(true);
 });
 
 it('builds an animated PNG with valid checksums and sequence numbers', () => {

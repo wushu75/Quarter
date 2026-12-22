@@ -1,7 +1,7 @@
 /** Deterministic daily seeding. Integer maths only, so every JS engine agrees. */
 
-/** The UTC date of Quarter #001. Move this to launch day before going public. */
-export const EPOCH_DATE = '2026-12-22';
+/** The UTC date of Quarter #001. Launch day. Moving it renumbers every puzzle. */
+export const EPOCH_DATE = '2026-12-23';
 
 const DAY_MS = 86_400_000;
 

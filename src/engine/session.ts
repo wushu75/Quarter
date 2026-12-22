@@ -2,7 +2,7 @@ import { synth } from '../audio/synth';
 import { drawText, textWidth } from './font';
 import { GhostRecorder, sampleGhost } from './ghost';
 import type { Ghost, RunSeed } from './ghost';
-import { InputController } from './input';
+import { InputController, isTouchDevice } from './input';
 import { DT, FixedLoop, RUN_SECONDS } from './loop';
 import { ClipBuffer } from './recorder';
 import { seedString } from './schedule';
@@ -47,6 +47,8 @@ export interface SessionOptions {
   ghost: Ghost | null;
   skin: SkinId;
   creator: boolean;
+  /** Skips the freeze-frame when the player ends the run from the pause sheet. */
+  quickQuit: boolean;
   onHud(hud: Hud): void;
   onPause(paused: boolean): void;
   onEnd(result: SessionResult): void;
@@ -58,6 +60,7 @@ export class GameSession {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly sim: GameSim;
   private readonly input: InputController;
+  private readonly touch = isTouchDevice();
   private readonly loop: FixedLoop;
   private readonly recorder = new GhostRecorder();
   private readonly clip = new ClipBuffer();
@@ -115,8 +118,12 @@ export class GameSession {
     if (this.phase !== 'intro' && this.phase !== 'play') return;
     this.sim.over = 'quit';
     this.recorder.finish(this.sim.tick, () => this.sim.ghostFrame());
-    this.enter('freeze');
     this.opts.onPause(false);
+    if (this.opts.quickQuit) {
+      this.finish();
+      return;
+    }
+    this.enter('freeze');
     this.loop.start();
   }
 
@@ -206,7 +213,7 @@ export class GameSession {
     const ghost = opts.ghost ? sampleGhost(opts.ghost, playing ? Math.max(0, sim.tick - 1 + a) : sim.tick) : null;
     ctx.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    opts.def.render(ctx, sim, { alpha: a, skin: opts.skin, ghost });
+    opts.def.render(ctx, sim, { alpha: a, skin: opts.skin, ghost, touch: this.touch });
 
     const hud = this.readHud();
     opts.onHud(hud);

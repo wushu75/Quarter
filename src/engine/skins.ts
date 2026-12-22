@@ -52,6 +52,7 @@ export const shellColors = palette({
   field: ['#ffffff', 3, 0],
   led: ['#120000', 0, 0],
   'led-ink': ['#ff3b30', 3, 4],
+  'led-note': ['#ffd166', 3, 5],
   accent: ['#ffd83d', 3, 4],
   'accent-ink': ['#000000', 0, 0],
   good: ['#007a33', 0, 5],
