@@ -118,10 +118,10 @@ function composer(job: ClipJob, scale: number): { canvas: HTMLCanvasElement; dra
     }
     if (job.creator) {
       // The face-cam band stays completely blank.
-      ctx.fillStyle = c.edge;
+      ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, CLIP_W, GAME_Y);
       if (!frozen) {
-        drawText(ctx, info.time, CLIP_W / 2, GAME_Y + 14, { color: c.accent, scale: 9, align: 'center', outline: '#000' });
+        drawText(ctx, info.time, CLIP_W / 2, GAME_Y + 14, { color: '#fff', scale: 9, align: 'center', outline: '#000' });
         drawText(ctx, info.score, CLIP_W / 2, GAME_Y + 90, { color: '#fff', scale: 4, align: 'center', outline: '#000' });
       }
       return;
@@ -223,6 +223,15 @@ function toPng(canvas: HTMLCanvasElement): Promise<Blob> {
   });
 }
 
+/**
+ * Synchronous on purpose. Browsers may treat toBlob as idle work, which can
+ * stretch sixty small frames to a minute on a busy page.
+ */
+function pngBytes(canvas: HTMLCanvasElement): Uint8Array {
+  const text = atob(canvas.toDataURL('image/png').split(',')[1] ?? '');
+  return Uint8Array.from(text, (ch) => ch.charCodeAt(0));
+}
+
 /** Ten frames a second, for browsers that cannot record a canvas. */
 async function encodeApng(job: ClipJob, signal: AbortSignal, onProgress: (p: number) => void): Promise<Blob> {
   const { canvas, draw } = composer(job, 0.5);
@@ -234,9 +243,10 @@ async function encodeApng(job: ClipJob, signal: AbortSignal, onProgress: (p: num
   for (const [n, i] of picks.entries()) {
     if (signal.aborted) throw aborted();
     draw(i);
-    const png = new Uint8Array(await (await toPng(canvas)).arrayBuffer());
-    frames.push({ png, delayMs: i >= job.buffer.length ? 1200 : (every * 1000) / CLIP_FPS });
+    frames.push({ png: pngBytes(canvas), delayMs: i >= job.buffer.length ? 1200 : (every * 1000) / CLIP_FPS });
     onProgress((n + 1) / picks.length);
+    // Let the page breathe between frames.
+    await new Promise((next) => setTimeout(next, 0));
   }
   return new Blob(buildApng(frames), { type: 'image/png' });
 }

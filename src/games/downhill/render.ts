@@ -203,7 +203,7 @@ export function renderDownhill(ctx: CanvasRenderingContext2D, sim: DownhillSim, 
     const shake = yeti.mode === 'windup' ? (sim.tick % 4 < 2 ? -1 : 1) : 0;
     const run = art.yetiRun[Math.floor(sim.tick / 6) % 2] as Sprite;
     stand(ctx, attacking ? art.yetiLunge : run, yx + shake, sy);
-    if (yeti.mode === 'windup') drawText(ctx, '!', yx, sy - 32, { color: c.red, scale: 2, align: 'center', outline: c.snow });
+    if (yeti.mode === 'windup') drawText(ctx, '!', yx, sy - 44, { color: c.red, scale: 3, align: 'center', outline: c.snow });
   };
 
   for (const o of visible) {

@@ -91,6 +91,9 @@ body {
   .btn[aria-pressed='true'] {
     @apply sunken;
   }
+  .btn[aria-pressed='true'] {
+    @apply bg-title text-title-ink;
+  }
   .btn:active:not(:disabled) > * {
     transform: translate(1px, 1px);
   }

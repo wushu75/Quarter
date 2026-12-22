@@ -114,6 +114,7 @@ export class GameSession {
   quit(): void {
     if (this.phase !== 'intro' && this.phase !== 'play') return;
     this.sim.over = 'quit';
+    this.recorder.finish(this.sim.tick, () => this.sim.ghostFrame());
     this.enter('freeze');
     this.opts.onPause(false);
     this.loop.start();

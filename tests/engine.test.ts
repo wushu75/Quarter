@@ -159,6 +159,15 @@ describe('ghosts', () => {
     expect(sampleGhost(ghost, 9999).ended).toBe(true);
   });
 
+  it.each([0, 1, 3, 4, 8, 9])('stays decodable when a run stops on tick %i before that tick is sampled', (end) => {
+    // The session skips sampling on the final tick and calls finish() instead.
+    const rec = new GhostRecorder();
+    const read = () => ({ x: 1, y: 2, s: 0, v: 0 });
+    for (let t = 0; t < Math.max(1, end); t++) rec.sample(t, read);
+    const ghost: Ghost = { ...makeGhost('end', 4), endTick: end, frames: rec.finish(end, read) };
+    expect(decodeGhost(encodeGhost(ghost))).toEqual(ghost);
+  });
+
   it('cleans arcade tags', () => {
     expect(cleanTag('a<c e!')).toBe('ACE');
   });

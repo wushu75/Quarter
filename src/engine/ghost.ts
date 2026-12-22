@@ -39,7 +39,7 @@ export class GhostRecorder {
 
   /** Adds the end-of-run frame, so the ghost stops exactly where the player did. */
   finish(tick: number, read: () => GhostFrame): GhostFrame[] {
-    if (tick % TICKS_PER_FRAME !== 0) this.frames.push(read());
+    if (this.frames.length <= Math.ceil(tick / TICKS_PER_FRAME)) this.frames.push(read());
     return this.frames;
   }
 }

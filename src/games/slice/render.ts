@@ -87,6 +87,24 @@ function orb(frame: number, c: ReturnType<typeof colorsFor>): Sprite {
   });
 }
 
+/** The tiled board only changes when a wall lands, so it is kept between frames. */
+const boards = new WeakMap<SliceSim, { key: string; board: Sprite }>();
+
+function boardFor(sim: SliceSim, skin: SkinId, art: Art): Sprite {
+  const key = `${skin}|${sim.percent}`;
+  const hit = boards.get(sim);
+  if (hit?.key === key) return hit.board;
+  const board = bake(COLS * CELL, ROWS * CELL, (ctx) => {
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        ctx.drawImage(sim.grid[row * COLS + col] === FILLED ? art.fill : art.open, col * CELL, row * CELL);
+      }
+    }
+  });
+  boards.set(sim, { key, board });
+  return board;
+}
+
 const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
 
 export function renderSlice(ctx: CanvasRenderingContext2D, sim: SliceSim, opts: RenderOptions): void {
@@ -103,12 +121,7 @@ export function renderSlice(ctx: CanvasRenderingContext2D, sim: SliceSim, opts: 
   ctx.fillStyle = c.frameHi;
   ctx.fillRect(BOARD_X, BOARD_Y, w + 2, h + 2);
 
-  for (let row = 0; row < ROWS; row++) {
-    for (let col = 0; col < COLS; col++) {
-      const filled = sim.grid[row * COLS + col] === FILLED;
-      ctx.drawImage(filled ? art.fill : art.open, BOARD_X + col * CELL, BOARD_Y + row * CELL);
-    }
-  }
+  ctx.drawImage(boardFor(sim, skin, art), BOARD_X, BOARD_Y);
 
   if (sim.flash) {
     ctx.globalAlpha = Math.max(0, 1 - sim.flash.age / 26);

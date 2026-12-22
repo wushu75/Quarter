@@ -14,13 +14,14 @@ const COLORS = {
   field: ['#160b3a', 1, 0],
   fieldLit: ['#22125a', 1, 1],
   star: ['#5a4bb0', 2, 1],
+  insert: ['#b3a6ff', 3, 4],
   rail: ['#19e3ff', 3, 4],
   railDim: ['#0b6f92', 2, 2],
   lane: ['#0c0726', 0, 0],
   pink: ['#ff2fa0', 3, 4],
-  pinkDim: ['#7a1458', 2, 2],
+  pinkDim: ['#7a1458', 1, 2],
   gold: ['#ffd83d', 3, 5],
-  goldDim: ['#7a5d10', 2, 2],
+  goldDim: ['#b08a1c', 2, 3],
   white: ['#ffffff', 3, 5],
   dark: ['#0a0520', 0, 0],
   ball: ['#d7dde8', 3, 5],
@@ -107,7 +108,7 @@ export function renderBumper(ctx: CanvasRenderingContext2D, sim: BumperSim, opts
 
   // The day's target sits in the middle of the field, like a lit insert.
   const progress = Math.min(1, sim.score / sim.goal);
-  drawText(ctx, sim.cleared ? 'TARGET HIT' : `TARGET ${sim.goal}`, MID, 205, { color: sim.cleared ? c.green : c.star, align: 'center' });
+  drawText(ctx, sim.cleared ? 'TARGET HIT' : `TARGET ${sim.goal}`, MID, 205, { color: sim.cleared ? c.green : c.insert, align: 'center' });
   ctx.fillStyle = c.dark;
   ctx.fillRect(MID - 36, 216, 72, 5);
   ctx.fillStyle = sim.cleared ? c.green : c.pink;

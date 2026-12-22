@@ -47,7 +47,7 @@ export function GameScreen({ def, seed, ghost, skin, scanlines, creator, onEnd }
     const ink = creator ? '#ffffff' : colors['led-ink'];
     let lastVertical: boolean | null = null;
     const onHud = (hud: Hud): void => {
-      time.set(hud.time, hud.hurry ? '#ff5a4d' : creator ? colors.accent : ink);
+      time.set(hud.time, hud.hurry ? '#ff5a4d' : ink);
       score.set(hud.score, ink);
       if (hud.delta) note.set(`${hud.ahead ? 'AHEAD' : 'BEHIND'} ${hud.delta}`, hud.ahead ? '#4dff88' : '#ff7a6b');
       else note.set(hud.note, ink);
@@ -124,6 +124,8 @@ export function GameScreen({ def, seed, ghost, skin, scanlines, creator, onEnd }
           <div className="pointer-events-none absolute inset-x-0 top-2 flex flex-col items-center gap-1">
             <canvas ref={timeRef} data-testid="timer" />
             <canvas ref={scoreRef} />
+          </div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
             <canvas ref={noteRef} />
           </div>
           {pauseButton}

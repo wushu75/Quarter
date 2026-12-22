@@ -247,7 +247,7 @@ export function App() {
 
       <Panel title={`#${formatPuzzleNumber(puzzleNumber(today))} ${def.name}`}>
         <div className="flex flex-col gap-3 p-2">
-          <div className={`sunken relative aspect-[4/3] max-h-[42dvh] w-full overflow-hidden p-[2px] ${settings.scanlines ? 'scanlines' : ''}`}>
+          <div className={`sunken relative aspect-[4/3] ${challenge || badLink ? 'max-h-[20dvh]' : 'max-h-[42dvh]'} w-full overflow-hidden p-[2px] ${settings.scanlines ? 'scanlines' : ''}`}>
             <Attract def={def} skin={settings.skin} active={!finished && !modal} />
             <span className="absolute top-2 left-2 bg-black px-1.5 py-1 text-white">
               <PixelText text="DEMO" size={1} />

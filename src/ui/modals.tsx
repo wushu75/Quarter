@@ -122,7 +122,7 @@ export function ArchiveModal({ today, onPlay, onClose }: { today: string; onPlay
         {GAME_IDS.map((id) => (
           <button key={id} type="button" className="btn flex-col !gap-0 !px-1" aria-pressed={game === id} onClick={() => setPicked(id)}>
             <span>{GAMES[id].name}</span>
-            {valid && id === official && <span className="text-muted text-[10px]">official</span>}
+            {valid && id === official && <span className="text-[10px]">official</span>}
           </button>
         ))}
       </div>
