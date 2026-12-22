@@ -38,7 +38,7 @@ The Worker's name and settings are in `wrangler.jsonc`. The repository is also c
 
 Then add `quarterrun.com` under the Worker's Domains. `public/_headers` sets caching and a strict content security policy. To count visits, follow the Cloudflare Web Analytics comment in `index.html`.
 
-**Before launch**, set `EPOCH_DATE` in `src/engine/prng.ts` to launch day, so that day is Quarter #001.
+Quarter #001 is launch day, 23 December 2026 (UTC). It is set by `EPOCH_DATE` in `src/engine/prng.ts`; changing it after launch renumbers every puzzle.
 
 ## How it fits together
 

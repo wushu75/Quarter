@@ -6,7 +6,7 @@ import { SITE, linkOrigin, shareText, worthSharing } from '../src/engine/share';
 import { GAMES } from '../src/games';
 
 describe('share card', () => {
-  const base = { seed: dateSeed('2026-12-22'), cleared: false, tryNumber: 2, link: `${SITE}/#g=abc`, withGhost: true };
+  const base = { seed: dateSeed('2026-12-23'), cleared: false, tryNumber: 2, link: `${SITE}/#g=abc`, withGhost: true };
 
   it('matches the agreed format', () => {
     expect(shareText({ ...base, def: GAMES.downhill, score: 1840, reason: 'crash' })).toBe(
