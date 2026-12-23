@@ -3,9 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Quarter — Daily 90-Second Arcade</title>
-    <meta name="description" content="One daily 90-second 90s arcade run. Three quarters a day. Race your friends' ghosts." />
+    <title>Quarter — Daily 90-Second Arcade Game</title>
+    <meta name="description" content="Play free in your browser: one daily 90-second retro arcade game, the same for everyone. Three tries a day, no download, no login. Race your friends' ghosts." />
     <link rel="canonical" href="https://quarterrun.com/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Quarter" />
@@ -31,6 +32,42 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
 
+    <!-- The game is described here. The landing page refers to it by its @id. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://quarterrun.com/#website",
+            "url": "https://quarterrun.com/",
+            "name": "Quarter",
+            "alternateName": "Quarter Run",
+            "inLanguage": "en"
+          },
+          {
+            "@type": ["VideoGame", "WebApplication"],
+            "@id": "https://quarterrun.com/#game",
+            "name": "Quarter",
+            "url": "https://quarterrun.com/",
+            "description": "One daily 90-second retro arcade game in your browser, the same for everyone in the world. Three tries a day.",
+            "image": "https://quarterrun.com/og-image.png",
+            "datePublished": "2026-12-23",
+            "genre": ["Arcade", "Retro"],
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "gamePlatform": "Web browser",
+            "playMode": "SinglePlayer",
+            "inLanguage": "en",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+            "subjectOf": { "@id": "https://about.quarterrun.com/#webpage" }
+          }
+        ]
+      }
+    </script>
+
     <!--
       Cloudflare Web Analytics (cookie-free, so no banner is needed).
       To turn it on, paste the site token below and uncomment the script. The content
@@ -42,6 +79,24 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- For visitors and crawlers that do not run JavaScript. -->
+    <noscript>
+      <style>
+        #root { display: none; }
+        .no-js { max-width: 28rem; margin: 1rem auto; padding: 1rem; background: #c0c0c0; color: #000; }
+        .no-js a { text-decoration: underline; }
+      </style>
+      <div class="no-js">
+        <h1>Quarter</h1>
+        <p>A free daily 90-second arcade game. Everyone in the world gets the same run, with three tries a day.</p>
+        <ul>
+          <li>Downhill (Monday, Thursday, Sunday): ski past 2,000m, with the Yeti close behind.</li>
+          <li>Slice (Tuesday, Saturday): wall off 75% of the board from the bouncing orbs.</li>
+          <li>Bumper (Wednesday, Friday): beat the day's pinball target score.</li>
+        </ul>
+        <p>Turn on JavaScript to play, or <a href="https://about.quarterrun.com/">read about the game</a>.</p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

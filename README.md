@@ -40,6 +40,12 @@ Then add `quarterrun.com` under the Worker's Domains. `public/_headers` sets cac
 
 Quarter #001 is launch day, 23 December 2026 (UTC). It is set by `EPOCH_DATE` in `src/engine/prng.ts`; changing it after launch renumbers every puzzle.
 
+## Search engines
+
+`quarterrun.com` is the main address, and the one to share. `about.quarterrun.com` is a different page, so each has its own canonical tag, `robots.txt` and `sitemap.xml`; neither points its canonical at the other. The structured data in each `index.html` ties them together: the game describes itself, and the landing page says it is about that game.
+
+The game serves its home page for unknown addresses, so a missing file looks like a page. Keep `robots.txt` and `sitemap.xml` in `public/`.
+
 ## How it fits together
 
 ```
