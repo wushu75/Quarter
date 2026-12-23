@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Quarter: One 90-second 90s arcade run. Every day.</title>
+    <title>About Quarter: a free daily 90-second arcade game</title>
     <meta name="description" content="A free daily 90-second arcade run in your browser. The same board for everyone on earth, three quarters a day, and your friends' ghosts to race. No download, no login, no ads." />
     <link rel="canonical" href="__SITE_URL__/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -29,6 +29,21 @@
     <meta name="theme-color" content="#008080" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- This page is about the game; the game itself is described at __APP_URL__. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        "@id": "__SITE_URL__/#webpage",
+        "url": "__SITE_URL__/",
+        "name": "About Quarter: a free daily 90-second arcade game",
+        "inLanguage": "en",
+        "primaryImageOfPage": "__SITE_URL__/og-image.png",
+        "isPartOf": { "@type": "WebSite", "@id": "__APP_URL__/#website", "name": "Quarter", "url": "__APP_URL__/" },
+        "mainEntity": { "@type": ["VideoGame", "WebApplication"], "@id": "__APP_URL__/#game", "name": "Quarter", "url": "__APP_URL__/" }
+      }
+    </script>
 
     <!--
       Cloudflare Web Analytics (cookie-free, so no banner is needed).
