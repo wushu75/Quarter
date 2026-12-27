@@ -2,7 +2,7 @@ import type { GameDef } from '../../engine/types';
 import { downhillBot } from './bot';
 import { PX_PER_M } from './course';
 import { renderDownhill } from './render';
-import { DownhillSim, YETI_M } from './sim';
+import { CLEAR_M, DownhillSim, YETI_M } from './sim';
 
 const metres = (n: number): string => `${Math.floor(n).toLocaleString('en-US')}m`;
 
@@ -11,6 +11,9 @@ export const downhill: GameDef = {
   name: 'Downhill',
   tagline: 'Ski fast. Something is hungry.',
   goal: 'Ski past 2,000m to clear',
+  brief: () => [`Reach ${metres(CLEAR_M)}`, 'before the Yeti catches you'],
+  target: () => metres(CLEAR_M),
+  completion: (sim) => Math.min(1, (sim as DownhillSim).metres / CLEAR_M),
   touchHint: 'Drag, or hold a side, to steer',
   keyHint: 'Arrow keys or A / D to steer',
   create: (seed) => new DownhillSim(seed),

@@ -80,6 +80,12 @@ export interface GameDef {
   name: string;
   tagline: string;
   goal: string;
+  /** The goal as one sentence, split after the part to print large. */
+  brief(sim: GameSim): readonly [string, string];
+  /** What clears the day, in as few characters as possible. */
+  target(sim: GameSim): string;
+  /** How much of the target is done, 0 to 1. */
+  completion(sim: GameSim): number;
   touchHint: string;
   keyHint: string;
   create(seed: string): GameSim;

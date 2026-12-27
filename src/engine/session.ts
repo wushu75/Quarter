@@ -8,11 +8,15 @@ import { ClipBuffer } from './recorder';
 import { seedString } from './schedule';
 import type { SkinId } from './skins';
 import { VIEW_H, VIEW_W } from './types';
-import type { EndReason, GameDef, GameSim, GhostFrame } from './types';
+import type { EndReason, GameDef, GameSim, GhostFrame, InputFrame } from './types';
 
 export const CANVAS_SCALE = 2;
 
 const INTRO_TICKS = 60;
+/** The first-time card leaves on the first input, or by itself after four seconds. */
+const BRIEF_TICKS = 240;
+/** Ignores a stray second tap on the coin button. */
+const BRIEF_MIN_TICKS = 20;
 /** Lets the dust fly for a moment before the picture freezes. */
 const AFTERMATH_TICKS = 16;
 const FREEZE_TICKS = 30;
@@ -27,6 +31,9 @@ export interface Hud {
   /** Slice only: which way the next wall will run. */
   vertical: boolean | null;
   hurry: boolean;
+  /** Share of the daily goal reached, 0 to 1. */
+  completion: number;
+  cleared: boolean;
 }
 
 export interface SessionResult {
@@ -49,6 +56,9 @@ export interface SessionOptions {
   creator: boolean;
   /** Skips the freeze-frame when the player ends the run from the pause sheet. */
   quickQuit: boolean;
+  /** First time in this game: wait for the player before starting the clock. */
+  brief: boolean;
+  onBriefEnd(): void;
   onHud(hud: Hud): void;
   onPause(paused: boolean): void;
   onEnd(result: SessionResult): void;
@@ -64,7 +74,7 @@ export class GameSession {
   private readonly loop: FixedLoop;
   private readonly recorder = new GhostRecorder();
   private readonly clip = new ClipBuffer();
-  private phase: 'intro' | 'play' | 'aftermath' | 'freeze' | 'done' = 'intro';
+  private phase: 'brief' | 'intro' | 'play' | 'aftermath' | 'freeze' | 'done' = 'intro';
   private phaseTicks = 0;
   private clock = 0;
   private lastCapture = -1;
@@ -73,6 +83,7 @@ export class GameSession {
 
   constructor(opts: SessionOptions) {
     this.opts = opts;
+    if (opts.brief) this.phase = 'brief';
     const { canvas } = opts;
     canvas.width = VIEW_W * CANVAS_SCALE;
     canvas.height = VIEW_H * CANVAS_SCALE;
@@ -98,8 +109,13 @@ export class GameSession {
     if (!this.handedOver) this.clip.release();
   }
 
+  /** Before the run has ended, so it can still be paused or quit. */
+  private get underWay(): boolean {
+    return this.phase === 'brief' || this.phase === 'intro' || this.phase === 'play';
+  }
+
   pause(): void {
-    if (this.phase !== 'intro' && this.phase !== 'play') return;
+    if (!this.underWay) return;
     this.loop.stop();
     this.input.reset();
     this.opts.onPause(true);
@@ -115,7 +131,7 @@ export class GameSession {
 
   /** Ends the run early and keeps whatever was scored. */
   quit(): void {
-    if (this.phase !== 'intro' && this.phase !== 'play') return;
+    if (!this.underWay) return;
     this.sim.over = 'quit';
     this.recorder.finish(this.sim.tick, () => this.sim.ghostFrame());
     this.opts.onPause(false);
@@ -143,6 +159,7 @@ export class GameSession {
   };
 
   private enter(phase: typeof this.phase): void {
+    if (this.phase === 'brief') this.opts.onBriefEnd();
     this.phase = phase;
     this.phaseTicks = 0;
   }
@@ -152,26 +169,24 @@ export class GameSession {
     this.phaseTicks++;
     const input = this.input.frame();
     switch (this.phase) {
+      case 'brief': {
+        const acted = input.touching || input.left || input.right || input.action || input.toggles > 0;
+        if (this.phaseTicks < (acted ? BRIEF_MIN_TICKS : BRIEF_TICKS)) break;
+        this.enter('play');
+        synth.play('go');
+        // The input that dismissed the card is also the first move.
+        this.play(input);
+        break;
+      }
       case 'intro':
         if (this.phaseTicks >= INTRO_TICKS) {
           this.enter('play');
           synth.play('go');
         }
         break;
-      case 'play': {
-        const wasClear = this.sim.cleared;
-        this.sim.step(input);
-        if (this.sim.cleared && !wasClear) this.clearFlash = 110;
-        else if (this.clearFlash > 0) this.clearFlash--;
-        this.playSounds();
-        if (this.sim.over) {
-          this.recorder.finish(this.sim.tick, () => this.sim.ghostFrame());
-          this.enter('aftermath');
-        } else {
-          this.recorder.sample(this.sim.tick, () => this.sim.ghostFrame());
-        }
+      case 'play':
+        this.play(input);
         break;
-      }
       case 'aftermath':
         // The run is over, so this only moves particles.
         this.sim.step(input);
@@ -182,6 +197,20 @@ export class GameSession {
         break;
       case 'done':
         break;
+    }
+  }
+
+  private play(input: InputFrame): void {
+    const wasClear = this.sim.cleared;
+    this.sim.step(input);
+    if (this.sim.cleared && !wasClear) this.clearFlash = 110;
+    else if (this.clearFlash > 0) this.clearFlash--;
+    this.playSounds();
+    if (this.sim.over) {
+      this.recorder.finish(this.sim.tick, () => this.sim.ghostFrame());
+      this.enter('aftermath');
+    } else {
+      this.recorder.sample(this.sim.tick, () => this.sim.ghostFrame());
     }
   }
 
@@ -247,6 +276,8 @@ export class GameSession {
       delta, ahead,
       vertical: 'vertical' in sim ? Boolean(sim.vertical) : null,
       hurry: left <= 10,
+      completion: def.completion(sim),
+      cleared: sim.cleared,
     };
   }
 

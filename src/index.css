@@ -85,6 +85,28 @@ body {
   }
 }
 
+@keyframes hint-sway {
+  50% { transform: translateX(10px); }
+}
+
+@keyframes hint-tap {
+  50% { transform: translateY(4px); }
+}
+
+@utility hint-sway {
+  animation: hint-sway 0.9s steps(5) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility hint-tap {
+  animation: hint-tap 0.7s steps(2) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @layer components {
   .btn {
     @apply raised bg-face text-ink inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-3 text-sm;

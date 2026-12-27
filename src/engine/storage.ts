@@ -31,6 +31,8 @@ export interface SaveData {
   streak: { current: number; max: number; lastDate: string | null };
   /** Best run of the most recent day, kept so later tries can race it. */
   bestGhost: { date: string; code: string } | null;
+  /** First-time help that has already been shown. */
+  seen: { briefs: GameId[]; howItWorks: boolean };
   settings: Settings;
 }
 
@@ -39,6 +41,7 @@ export function emptySave(): SaveData {
     days: {},
     streak: { current: 0, max: 0, lastDate: null },
     bestGhost: null,
+    seen: { briefs: [], howItWorks: false },
     settings: { muted: false, scanlines: true, creator: false, clubPreview: false, tag: '', skin: 'win95' },
   };
 }
@@ -88,6 +91,13 @@ export function parseSave(raw: string | null): SaveData {
     const { date, code } = data.bestGhost;
     if (typeof date === 'string' && typeof code === 'string') save.bestGhost = { date, code };
   }
+  if (isObject(data.seen)) {
+    const { briefs, howItWorks } = data.seen;
+    save.seen = {
+      briefs: Array.isArray(briefs) ? GAME_IDS.filter((id) => briefs.includes(id)) : [],
+      howItWorks: howItWorks === true,
+    };
+  }
   if (isObject(data.settings)) {
     const s = data.settings;
     const base = save.settings;
@@ -102,6 +112,22 @@ export function parseSave(raw: string | null): SaveData {
     };
   }
   return save;
+}
+
+const finishedDays = (save: SaveData): DayRecord[] => Object.values(save.days).filter((d) => d.runs.length > 0);
+
+/** True until this game's first-time card has been shown. Players from before the card existed never see it. */
+export function needsBrief(save: SaveData, game: GameId): boolean {
+  return !save.seen.briefs.includes(game) && !finishedDays(save).some((d) => d.game === game);
+}
+
+export function markBriefSeen(save: SaveData, game: GameId): SaveData {
+  return save.seen.briefs.includes(game) ? save : { ...save, seen: { ...save.seen, briefs: [...save.seen.briefs, game] } };
+}
+
+/** Waits for the first finished daily run, and is gone for good once dismissed or on a second day of play. */
+export function showsHowItWorks(save: SaveData): boolean {
+  return !save.seen.howItWorks && finishedDays(save).length === 1;
 }
 
 export function quartersLeft(save: SaveData, date: string): number {

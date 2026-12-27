@@ -158,11 +158,12 @@ function videoType(): string | null {
 const aborted = (): DOMException => new DOMException('Clip cancelled', 'AbortError');
 
 /** Plays the buffer into MediaRecorder in real time, so this takes about six seconds. */
-function encodeVideo(job: ClipJob, mimeType: string, signal: AbortSignal, onProgress: (p: number) => void): Promise<Blob> {
+function encodeVideo(job: ClipJob, mimeType: string, signal: AbortSignal, onProgress: (p: number) => void, onCanvas: (canvas: HTMLCanvasElement) => void): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const { canvas, draw } = composer(job, 1);
     const total = job.buffer.length + FREEZE_FRAMES;
     draw(0);
+    onCanvas(canvas);
     const stream = canvas.captureStream(CLIP_FPS);
     const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5_000_000 });
     const chunks: Blob[] = [];
@@ -251,13 +252,18 @@ async function encodeApng(job: ClipJob, signal: AbortSignal, onProgress: (p: num
   return new Blob(buildApng(frames), { type: 'image/png' });
 }
 
-/** Video if the browser can, else an animated PNG, else a still of the freeze-frame. */
-export async function exportClip(job: ClipJob, signal: AbortSignal, onProgress: (p: number) => void): Promise<Clip> {
+/**
+ * Video if the browser can, else an animated PNG, else a still of the freeze-frame.
+ * Video is recorded in real time, so `onCanvas` hands over its canvas as an instant replay.
+ */
+export async function exportClip(
+  job: ClipJob, signal: AbortSignal, onProgress: (p: number) => void, onCanvas: (canvas: HTMLCanvasElement) => void,
+): Promise<Clip> {
   const name = `${job.title}-${job.game}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const type = videoType();
   if (type && job.buffer.length > 0) {
     try {
-      const blob = await encodeVideo(job, type, signal, onProgress);
+      const blob = await encodeVideo(job, type, signal, onProgress, onCanvas);
       return { blob, kind: 'video', filename: `${name}.${type.startsWith('video/mp4') ? 'mp4' : 'webm'}` };
     } catch (err) {
       if (signal.aborted) throw err;

@@ -5,7 +5,7 @@ import type { Ghost } from '../src/engine/ghost';
 import { Accumulator, RUN_TICKS } from '../src/engine/loop';
 import { EPOCH_DATE, Rng, addDays, dayIndex, formatPuzzleNumber, hashString, isValidDateString, msUntilNextUtcDay, mulberry32, puzzleNumber, utcDateString } from '../src/engine/prng';
 import { dailyGame, dateSeed, seedString } from '../src/engine/schedule';
-import { emptySave, liveStreak, parseSave, quartersLeft, recordRun, spendQuarter } from '../src/engine/storage';
+import { emptySave, liveStreak, markBriefSeen, needsBrief, parseSave, quartersLeft, recordRun, showsHowItWorks, spendQuarter } from '../src/engine/storage';
 
 describe('prng', () => {
   it('produces a pinned sequence, so a code change cannot silently alter every level', () => {
@@ -201,6 +201,27 @@ describe('three quarters and streaks', () => {
     expect(liveStreak(save, '2027-01-03')).toBe(0);
     save = recordRun(save, run('2027-01-05', 1));
     expect(save.streak).toMatchObject({ current: 1, max: 3 });
+  });
+
+  it('shows each first-time card once, and never to someone who has played that game', () => {
+    const fresh = emptySave();
+    expect(needsBrief(fresh, 'downhill')).toBe(true);
+    const seen = parseSave(JSON.stringify(markBriefSeen(fresh, 'downhill')));
+    expect(needsBrief(seen, 'downhill')).toBe(false);
+    expect(needsBrief(seen, 'slice')).toBe(true);
+    // A save from before the card existed has no `seen` field.
+    const old = JSON.stringify({ ...recordRun(fresh, run('2026-12-24', 900)), seen: undefined });
+    expect(needsBrief(parseSave(old), 'downhill')).toBe(false);
+    // Spending a Quarter is not playing: the page may have been closed on the card.
+    expect(needsBrief(spendQuarter(fresh, '2026-12-24', 'downhill')!, 'downhill')).toBe(true);
+  });
+
+  it('explains how it works only between the first run and the second day', () => {
+    const first = recordRun(emptySave(), run('2026-12-24', 1));
+    expect(showsHowItWorks(emptySave())).toBe(false);
+    expect(showsHowItWorks(first)).toBe(true);
+    expect(showsHowItWorks({ ...first, seen: { ...first.seen, howItWorks: true } })).toBe(false);
+    expect(showsHowItWorks(recordRun(first, run('2026-12-25', 1)))).toBe(false);
   });
 
   it('round-trips saves and repairs damaged ones', () => {

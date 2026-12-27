@@ -45,6 +45,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    // Otherwise the Close button takes focus, and a player still pressing Space shuts the dialog.
+    dialog?.querySelector<HTMLElement>('[data-first-focus]')?.focus();
     return () => dialog?.close();
   }, []);
   return (
@@ -99,9 +101,9 @@ export function Toggle({ label, note, on, onChange }: { label: string; note?: st
 }
 
 /** One Quarter. Spent coins leave an empty slot. */
-export function Coin({ spent }: { spent: boolean }) {
+export function Coin({ spent, size = 22 }: { spent: boolean; size?: number }) {
   return (
-    <svg aria-hidden width="22" height="22" viewBox="0 0 11 11" shapeRendering="crispEdges">
+    <svg aria-hidden width={size} height={size} viewBox="0 0 11 11" shapeRendering="crispEdges">
       {spent ? (
         <path d="M3 0h5v1H3zM1 1h2v1H1zM8 1h2v1H8zM0 3h1v5H0zM10 3h1v5h-1zM1 2h1v1H1zM9 2h1v1H9zM1 8h1v1H1zM9 8h1v1H9zM1 9h2v1H1zM8 9h2v1H8zM3 10h5v1H3z" fill="currentColor" opacity="0.45" />
       ) : (
@@ -116,11 +118,11 @@ export function Coin({ spent }: { spent: boolean }) {
   );
 }
 
-export function Coins({ left }: { left: number }) {
+export function Coins({ left, size }: { left: number; size?: number }) {
   return (
     <span className="flex gap-1" role="img" aria-label={`${left} of 3 Quarters left`}>
       {[0, 1, 2].map((i) => (
-        <Coin key={i} spent={i >= left} />
+        <Coin key={i} spent={i >= left} size={size} />
       ))}
     </span>
   );
