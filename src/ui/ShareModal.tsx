@@ -153,7 +153,9 @@ export function ShareModal(props: Props) {
   })();
 
   const margin = rival ? ghost.score - rival.score : 0;
-  const rivalName = rival?.tag || 'the ghost';
+  // Later tries race the player's own best run, which App tags YOU.
+  const ownGhost = rival?.tag === 'YOU';
+  const rivalName = ownGhost ? 'your earlier run' : rival?.tag || 'the ghost';
 
   // A run that scored nothing is no challenge, so trying again leads instead.
   const canChallenge = ghost.score > 0;
@@ -168,24 +170,26 @@ export function ShareModal(props: Props) {
         {ghost.cleared && <PixelText text="* DAILY CLEAR *" size={1.5} className="text-accent" />}
       </div>
       {(rival || best !== null) && (
-        <p className="text-center text-sm">
-          {rival && (margin > 0 ? `You beat ${rivalName} by ${def.formatScore(margin)}. ` : margin < 0 ? `${rival.tag || 'The ghost'} won by ${def.formatScore(-margin)}. ` : `Dead heat with ${rivalName}. `)}
+        <p className="text-center text-sm text-balance">
+          {rival && (margin > 0 ? `You beat ${rivalName} by ${def.formatScore(margin)}. ` : margin < 0 ? `${ownGhost ? 'Your earlier run' : rival.tag || 'The ghost'} won by ${def.formatScore(-margin)}. ` : `Dead heat with ${rivalName}. `)}
           {best !== null && `Best today: ${def.formatScore(best)}`}
+        </p>
+      )}
+      {quartersLeft !== null && (
+        <p className="flex items-center justify-center gap-3 text-sm" data-testid="tries">
+          <Coins left={quartersLeft} />
+          {quartersLeft === 0 ? 'No tries left today' : quartersLeft === 1 ? '1 try left today' : `${quartersLeft} tries left today`}
         </p>
       )}
 
       {canChallenge && (
-        <button type="button" className="btn btn-coin min-h-18 flex-col !gap-1.5" onClick={() => void challenge()}>
-          <PixelText text={copied ? 'LINK COPIED!' : phone ? 'RACE MY GHOST' : 'COPY CHALLENGE LINK'} size={2.5} />
-          <span className="text-xs">{copied ? 'Paste it to a friend' : phone ? 'Send a friend this run to beat' : 'A friend races your ghost on this board'}</span>
+        <button type="button" className="btn btn-coin min-h-22 flex-col !gap-2" onClick={() => void challenge()}>
+          <PixelText text={copied ? 'LINK COPIED!' : phone ? 'RACE MY GHOST' : 'COPY CHALLENGE LINK'} size={phone || copied ? 3 : 2.5} />
+          <span className="text-sm">{copied ? 'Paste it to a friend' : phone ? 'Send a friend this run to beat' : 'A friend races your ghost on this board'}</span>
         </button>
       )}
 
-      {quartersLeft === 0 ? (
-        <div className="text-muted flex items-center justify-center gap-3 text-sm">
-          <Coins left={0} /> That was your last Quarter today.
-        </div>
-      ) : (
+      {quartersLeft !== 0 && (
         <button type="button" className={`btn min-h-12 ${canChallenge ? '' : 'btn-coin'}`} onClick={props.onRetry}>
           <PixelText text={retry} size={2} />
         </button>
@@ -205,7 +209,7 @@ export function ShareModal(props: Props) {
           )}
         </div>
         <div className="flex flex-1 flex-col justify-center gap-2">
-          <p className="text-sm">{clipFailed ? 'This browser could not make a clip.' : 'Your last 6 seconds'}</p>
+          {clipFailed ? <p className="text-sm">This browser could not make a clip.</p> : <PixelText text="LAST 6 SECONDS" size={1.5} />}
           {!clip && !clipFailed && (
             <button type="button" className="btn" disabled>
               Making clip {progress}%

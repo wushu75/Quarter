@@ -14,7 +14,7 @@ export const downhill: GameDef = {
   brief: () => [`Reach ${metres(CLEAR_M)}`, 'before the Yeti catches you'],
   target: () => metres(CLEAR_M),
   completion: (sim) => Math.min(1, (sim as DownhillSim).metres / CLEAR_M),
-  touchHint: 'Drag, or hold a side, to steer',
+  touchHint: 'Drag left or right to steer',
   keyHint: 'Arrow keys or A / D to steer',
   create: (seed) => new DownhillSim(seed),
   render: (ctx, sim, opts) => renderDownhill(ctx, sim as DownhillSim, opts),

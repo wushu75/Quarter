@@ -13,7 +13,7 @@ export const bumper: GameDef = {
   brief: (sim) => [`Beat ${points((sim as BumperSim).goal)}`, 'in 90 seconds'],
   target: (sim) => (sim as BumperSim).goal.toLocaleString('en-US'),
   completion: (sim) => Math.min(1, sim.score / (sim as BumperSim).goal),
-  touchHint: 'Hold anywhere to launch. Tap a side to flip',
+  touchHint: 'Hold to launch. Tap left or right to flip',
   keyHint: 'Hold Space to launch. Arrow keys or Z / M to flip',
   create: (seed) => new BumperSim(seed),
   render: (ctx, sim, opts) => renderBumper(ctx, sim as BumperSim, opts),

@@ -20,7 +20,7 @@ export const GAME_COPY: Record<GameId, { name: string; title: string; days: stri
     alt: 'Demo of Downhill: a pixel skier weaves between pine trees with the Yeti close behind',
     brief: {
       goal: ['Reach 2,000m', 'before the Yeti catches you'],
-      touch: 'Drag, or hold a side, to steer',
+      touch: 'Drag left or right to steer',
       keys: 'Arrow keys or A / D to steer',
     },
   },
@@ -33,7 +33,7 @@ export const GAME_COPY: Record<GameId, { name: string; title: string; days: stri
     alt: 'Demo of Slice: walls grow across a tiled board to box in bouncing red and white orbs',
     brief: {
       goal: ['Claim 75%', 'of the board by trapping the orbs'],
-      touch: 'Tap to build a wall. The big button turns it',
+      touch: 'Tap to build a wall. Big button turns it',
       keys: 'Click to build a wall. Space or right-click turns it',
     },
   },
@@ -47,7 +47,7 @@ export const GAME_COPY: Record<GameId, { name: string; title: string; days: stri
     brief: {
       // The game prints the day's score here, which changes with every board.
       goal: ['Beat the target', 'in 90 seconds'],
-      touch: 'Hold anywhere to launch. Tap a side to flip',
+      touch: 'Hold to launch. Tap left or right to flip',
       keys: 'Hold Space to launch. Arrow keys or Z / M to flip',
     },
   },

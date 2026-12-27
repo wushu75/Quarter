@@ -8,11 +8,12 @@ import { dailyGame, dateSeed, seedString } from '../engine/schedule';
 import type { SessionResult } from '../engine/session';
 import { worthSharing } from '../engine/share';
 import { shellColors } from '../engine/skins';
-import { liveStreak, loadSave, markBriefSeen, needsBrief, quartersLeft, recordRun, showsHowItWorks, spendQuarter, writeSave } from '../engine/storage';
+import { isNewcomer, liveStreak, loadSave, markBriefSeen, needsBrief, quartersLeft, recordRun, showsHowItWorks, spendQuarter, writeSave } from '../engine/storage';
 import type { SaveData, Settings } from '../engine/storage';
 import type { GameId } from '../engine/types';
 import { GAMES } from '../games';
 import { Attract } from './Attract';
+import { GoalCard } from './Brief';
 import { GameScreen } from './GameScreen';
 import { HowItWorks } from './HowItWorks';
 import { ShareModal } from './ShareModal';
@@ -181,7 +182,7 @@ export function App() {
     if (run) update((s) => markBriefSeen(s, run.game));
   }, [run, update]);
 
-  const goal = useMemo(() => GAMES[game].brief(GAMES[game].create(seedString(dateSeed(today), game))).join(' '), [game, today]);
+  const goal = useMemo(() => GAMES[game].brief(GAMES[game].create(seedString(dateSeed(today), game))), [game, today]);
   const finishedGhost = useMemo(() => (finished ? { ...finished.ghost, tag: settings.tag } : null), [finished, settings.tag]);
 
   if (run) {
@@ -207,6 +208,7 @@ export function App() {
   const record = save.days[today];
   const streak = liveStreak(save, today);
   const touch = isTouchDevice();
+  const newcomer = isNewcomer(save);
 
   const dropChallenge = (): void => {
     history.replaceState(null, '', location.pathname + location.search);
@@ -268,15 +270,22 @@ export function App() {
         <div className="flex flex-col gap-3 p-2">
           <div className={`sunken relative aspect-[4/3] ${challenge || badLink ? 'max-h-[20dvh]' : 'max-h-[42dvh]'} w-full overflow-hidden p-[2px] ${settings.scanlines ? 'scanlines' : ''}`}>
             <Attract def={def} skin={settings.skin} active={!finished && !modal} />
-            <span className="absolute top-2 left-2 bg-black px-1.5 py-1 text-white">
-              <PixelText text="DEMO" size={1} />
-            </span>
+            {newcomer ? (
+              <span className="absolute inset-x-[2px] bottom-[2px] flex justify-center bg-black py-2 text-[#ffd83d]">
+                <PixelText text="DEMO - DROP A QUARTER TO PLAY" size={1.5} className="blink" />
+              </span>
+            ) : (
+              <span className="absolute top-2 left-2 bg-black px-2 py-1.5 text-white">
+                <PixelText text="DEMO" size={1.5} />
+              </span>
+            )}
           </div>
           <div className="flex flex-col gap-2">
             <div>
               <PixelText text={def.name} size={4} />
-              <p className="mt-2 text-base leading-snug font-bold">{goal}.</p>
+              {!newcomer && <p className="mt-2 text-sm leading-snug">{goal.join(' ')}.</p>}
             </div>
+            {newcomer && <GoalCard def={def} goal={goal} />}
             {record && record.runs.length > 0 && (
               <p className="sunken bg-field flex items-baseline gap-3 px-3 py-1.5 text-sm whitespace-nowrap" data-testid="today">
                 <span className="text-muted text-xs">Today</span>
@@ -295,20 +304,20 @@ export function App() {
               <Countdown />
             </div>
           )}
-          <p className="text-muted text-center text-xs">{touch ? def.touchHint : def.keyHint}</p>
+          {!newcomer && <p className="text-muted text-center text-xs">{touch ? def.touchHint : def.keyHint}</p>}
         </div>
       </Panel>
 
-      <nav className="flex gap-1">
-        <button type="button" className="btn flex-1" onClick={() => setModal('practice')}>
+      <nav className="raised bg-face flex px-1">
+        <button type="button" className="btn btn-flat flex-1" onClick={() => setModal('practice')}>
           Practice
         </button>
         {settings.clubPreview && (
-          <button type="button" className="btn flex-1" onClick={() => setModal('archive')}>
+          <button type="button" className="btn btn-flat flex-1" onClick={() => setModal('archive')}>
             Archive
           </button>
         )}
-        <button type="button" className="btn flex-1" onClick={() => setModal('stats')}>
+        <button type="button" className="btn btn-flat flex-1" onClick={() => setModal('stats')}>
           {streak > 0 ? `Streak ${streak}` : 'Record'}
         </button>
       </nav>

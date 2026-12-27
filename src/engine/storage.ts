@@ -121,6 +121,11 @@ export function needsBrief(save: SaveData, game: GameId): boolean {
   return !save.seen.briefs.includes(game) && !finishedDays(save).some((d) => d.game === game);
 }
 
+/** True until the first Quarter is dropped or the first practice run begins. */
+export function isNewcomer(save: SaveData): boolean {
+  return Object.keys(save.days).length === 0 && save.seen.briefs.length === 0;
+}
+
 export function markBriefSeen(save: SaveData, game: GameId): SaveData {
   return save.seen.briefs.includes(game) ? save : { ...save, seen: { ...save.seen, briefs: [...save.seen.briefs, game] } };
 }
