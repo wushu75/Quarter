@@ -13,7 +13,7 @@ export const slice: GameDef = {
   brief: () => [`Claim ${GOAL}%`, 'of the board by trapping the orbs'],
   target: () => `${GOAL}%`,
   completion: (sim) => Math.min(1, (sim as SliceSim).percent / GOAL),
-  touchHint: 'Tap to build a wall. The big button turns it',
+  touchHint: 'Tap to build a wall. Big button turns it',
   keyHint: 'Click to build a wall. Space or right-click turns it',
   create: (seed) => new SliceSim(seed),
   render: (ctx, sim, opts) => renderSlice(ctx, sim as SliceSim, opts),

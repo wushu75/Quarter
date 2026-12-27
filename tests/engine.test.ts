@@ -5,7 +5,7 @@ import type { Ghost } from '../src/engine/ghost';
 import { Accumulator, RUN_TICKS } from '../src/engine/loop';
 import { EPOCH_DATE, Rng, addDays, dayIndex, formatPuzzleNumber, hashString, isValidDateString, msUntilNextUtcDay, mulberry32, puzzleNumber, utcDateString } from '../src/engine/prng';
 import { dailyGame, dateSeed, seedString } from '../src/engine/schedule';
-import { emptySave, liveStreak, markBriefSeen, needsBrief, parseSave, quartersLeft, recordRun, showsHowItWorks, spendQuarter } from '../src/engine/storage';
+import { emptySave, isNewcomer, liveStreak, markBriefSeen, needsBrief, parseSave, quartersLeft, recordRun, showsHowItWorks, spendQuarter } from '../src/engine/storage';
 
 describe('prng', () => {
   it('produces a pinned sequence, so a code change cannot silently alter every level', () => {
@@ -214,6 +214,12 @@ describe('three quarters and streaks', () => {
     expect(needsBrief(parseSave(old), 'downhill')).toBe(false);
     // Spending a Quarter is not playing: the page may have been closed on the card.
     expect(needsBrief(spendQuarter(fresh, '2026-12-24', 'downhill')!, 'downhill')).toBe(true);
+  });
+
+  it('treats a visitor as new until a Quarter is dropped or a practice run begins', () => {
+    expect(isNewcomer(emptySave())).toBe(true);
+    expect(isNewcomer(spendQuarter(emptySave(), '2026-12-24', 'downhill')!)).toBe(false);
+    expect(isNewcomer(markBriefSeen(emptySave(), 'slice'))).toBe(false);
   });
 
   it('explains how it works only between the first run and the second day', () => {

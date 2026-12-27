@@ -93,6 +93,17 @@ body {
   50% { transform: translateY(4px); }
 }
 
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+@utility blink {
+  animation: blink 1.4s steps(1) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @utility hint-sway {
   animation: hint-sway 0.9s steps(5) infinite;
   @media (prefers-reduced-motion: reduce) {
@@ -126,6 +137,10 @@ body {
   }
   .btn-coin {
     @apply bg-accent text-accent-ink;
+  }
+  /* A flat toolbar item, for actions that must not compete with the coin button. */
+  .btn-flat {
+    @apply text-muted text-xs shadow-none;
   }
   :focus-visible {
     outline: 1px dotted currentColor;
