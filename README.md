@@ -59,6 +59,7 @@ landing/      Marketing page: a separate package and Worker, see landing/README.
 
 - `session.ts` runs one game from coin drop to freeze-frame. React mounts it and gets a result back; nothing per-frame goes through React state.
 - A game is a pure simulation, stepped with one `InputFrame` per tick. The same seed and inputs always give the same run. Simulations use `dmath.ts` in place of `Math.sin` and `Math.cos`, which can differ between browsers.
+- First-time help is tracked in the save's `seen` field. `needsBrief` shows each game's goal card once, with the clock stopped until the first input or four seconds. `showsHowItWorks` shows the explainer after the first finished run. To see both again, clear site data.
 - Changing a course generator, the seed format or the order of random draws changes every level, past and future. After launch, treat those as breaking changes.
 - A ghost link holds the friend's path at 15 Hz, range-coded into roughly 1 to 2.5 KB of URL. Links are checksummed, and damaged ones are rejected.
 - The day's tries live in `localStorage`, so they are an honour system. A shared score could be forged too. Real leaderboards would need a server.

@@ -4,16 +4,17 @@ import { decodeGhost, encodeGhost, ghostFromHash } from '../engine/ghost';
 import type { Ghost, RunSeed } from '../engine/ghost';
 import { isTouchDevice } from '../engine/input';
 import { dateFromDayIndex, formatPuzzleNumber, msUntilNextUtcDay, puzzleNumber, utcDateString } from '../engine/prng';
-import { dailyGame, dateSeed } from '../engine/schedule';
+import { dailyGame, dateSeed, seedString } from '../engine/schedule';
 import type { SessionResult } from '../engine/session';
 import { worthSharing } from '../engine/share';
 import { shellColors } from '../engine/skins';
-import { liveStreak, loadSave, quartersLeft, recordRun, spendQuarter, writeSave } from '../engine/storage';
+import { liveStreak, loadSave, markBriefSeen, needsBrief, quartersLeft, recordRun, showsHowItWorks, spendQuarter, writeSave } from '../engine/storage';
 import type { SaveData, Settings } from '../engine/storage';
 import type { GameId } from '../engine/types';
 import { GAMES } from '../games';
 import { Attract } from './Attract';
 import { GameScreen } from './GameScreen';
+import { HowItWorks } from './HowItWorks';
 import { ShareModal } from './ShareModal';
 import { Coins, Panel, PixelText } from './kit';
 import { ArchiveModal, PracticeModal, SettingsModal, StatsModal } from './modals';
@@ -23,6 +24,8 @@ interface Run {
   game: GameId;
   seed: RunSeed;
   ghost: Ghost | null;
+  /** Opens with the first-time card. */
+  brief: boolean;
   /** Set when the run spent a Quarter. */
   daily: { date: string; tryNumber: number } | null;
 }
@@ -118,14 +121,14 @@ export function App() {
   const left = quartersLeft(save, today);
   const challengeIsToday = challenge !== null && challenge.game === game && sameSeed(challenge.seed, dateSeed(today));
 
-  const start = (next: Omit<Run, 'id'>): void => {
+  const start = (next: Omit<Run, 'id' | 'brief'>): void => {
     synth.unlock();
     // Resuming audio is asynchronous on the first tap, so give it a moment.
     setTimeout(() => synth.play('coin'), 60);
     finished?.result.clip.release();
     setFinished(null);
     setModal(null);
-    setRun({ ...next, id: Date.now() });
+    setRun({ ...next, id: Date.now(), brief: needsBrief(loadSave(), next.game) });
   };
 
   const playDaily = (): void => {
@@ -174,6 +177,11 @@ export function App() {
     [run, settings.tag, update],
   );
 
+  const onBriefSeen = useCallback((): void => {
+    if (run) update((s) => markBriefSeen(s, run.game));
+  }, [run, update]);
+
+  const goal = useMemo(() => GAMES[game].brief(GAMES[game].create(seedString(dateSeed(today), game))).join(' '), [game, today]);
   const finishedGhost = useMemo(() => (finished ? { ...finished.ghost, tag: settings.tag } : null), [finished, settings.tag]);
 
   if (run) {
@@ -187,6 +195,9 @@ export function App() {
         scanlines={settings.scanlines}
         creator={settings.creator}
         quickQuit={run.daily === null}
+        tryNumber={run.daily?.tryNumber ?? null}
+        brief={run.brief}
+        onBriefSeen={onBriefSeen}
         onEnd={onEnd}
       />
     );
@@ -264,7 +275,7 @@ export function App() {
           <div className="flex flex-col gap-2">
             <div>
               <PixelText text={def.name} size={4} />
-              <p className="mt-2 text-sm">{def.goal}.</p>
+              <p className="mt-2 text-base leading-snug font-bold">{goal}.</p>
             </div>
             {record && record.runs.length > 0 && (
               <p className="sunken bg-field flex items-baseline gap-3 px-3 py-1.5 text-sm whitespace-nowrap" data-testid="today">
@@ -301,6 +312,8 @@ export function App() {
           {streak > 0 ? `Streak ${streak}` : 'Record'}
         </button>
       </nav>
+
+      {showsHowItWorks(save) && <HowItWorks onDismiss={() => update((s) => ({ ...s, seen: { ...s.seen, howItWorks: true } }))} />}
 
       {modal === 'settings' && <SettingsModal settings={settings} onChange={changeSettings} onClose={() => setModal(null)} />}
       {modal === 'stats' && <StatsModal save={save} today={today} onClose={() => setModal(null)} />}

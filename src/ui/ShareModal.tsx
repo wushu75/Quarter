@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ghostHash } from '../engine/ghost';
 import type { Ghost } from '../engine/ghost';
 import { isTouchDevice } from '../engine/input';
@@ -65,6 +65,8 @@ export function ShareModal(props: Props) {
   const [clip, setClip] = useState<{ file: Clip; url: string } | null>(null);
   const [clipFailed, setClipFailed] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const replayRef = useRef<HTMLDivElement>(null);
 
   const hash = useMemo(() => ghostHash(ghost), [ghost]);
   const card = shareText({
@@ -88,6 +90,10 @@ export function ShareModal(props: Props) {
           shown = step;
           setProgress(step * 5);
         }
+      },
+      (canvas) => {
+        canvas.className = 'block h-full w-full';
+        replayRef.current?.replaceChildren(canvas);
       },
     ).then(
       (file) => {
@@ -113,14 +119,21 @@ export function ShareModal(props: Props) {
     return () => clearTimeout(id);
   }, [notice]);
 
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 2500);
+    return () => clearTimeout(id);
+  }, [copied]);
+
   const copy = async (text: string, done: string): Promise<void> => {
     setNotice((await copyText(text)) ? done : 'Could not copy. Your browser blocked it.');
   };
 
   const challenge = async (): Promise<void> => {
     const url = `${linkOrigin(location, import.meta.env.DEV)}/${hash}`;
-    if (onPhone() && (await nativeShare({ title: 'Quarter', text: `Beat my ghost: ${def.formatScore(ghost.score)} on ${def.name}`, url }))) return;
-    await copy(url, 'Challenge link copied');
+    if (onPhone() && (await nativeShare({ title: 'Quarter', text: `Race my ghost! ${def.formatScore(ghost.score)} on ${def.name}`, url }))) return;
+    if (await copyText(url)) setCopied(true);
+    else setNotice('Could not copy. Your browser blocked it.');
   };
 
   const shareCard = async (): Promise<void> => {
@@ -142,9 +155,14 @@ export function ShareModal(props: Props) {
   const margin = rival ? ghost.score - rival.score : 0;
   const rivalName = rival?.tag || 'the ghost';
 
+  // A run that scored nothing is no challenge, so trying again leads instead.
+  const canChallenge = ghost.score > 0;
+  const phone = onPhone();
+  const retry = quartersLeft === null ? 'PLAY AGAIN' : `DROP QUARTER (${quartersLeft} LEFT)`;
+
   return (
     <Modal title={runTitle(ghost.seed)} onClose={props.onClose}>
-      <div className="sunken bg-led text-led-ink flex flex-col items-center gap-3 px-3 py-4">
+      <div tabIndex={-1} data-first-focus className="sunken bg-led text-led-ink flex flex-col items-center gap-3 px-3 py-4 outline-none">
         <PixelText text={def.headline(ghost.reason, ghost.cleared)} size={2} />
         <PixelText text={def.formatScore(ghost.score)} size={5} />
         {ghost.cleared && <PixelText text="* DAILY CLEAR *" size={1.5} className="text-accent" />}
@@ -156,47 +174,43 @@ export function ShareModal(props: Props) {
         </p>
       )}
 
-      {quartersLeft === null ? (
-        <button type="button" autoFocus className="btn btn-coin min-h-14" onClick={props.onRetry}>
-          <PixelText text="PLAY AGAIN" size={2} />
+      {canChallenge && (
+        <button type="button" className="btn btn-coin min-h-18 flex-col !gap-1.5" onClick={() => void challenge()}>
+          <PixelText text={copied ? 'LINK COPIED!' : phone ? 'RACE MY GHOST' : 'COPY CHALLENGE LINK'} size={2.5} />
+          <span className="text-xs">{copied ? 'Paste it to a friend' : phone ? 'Send a friend this run to beat' : 'A friend races your ghost on this board'}</span>
         </button>
-      ) : quartersLeft > 0 ? (
-        <button type="button" autoFocus className="btn btn-coin min-h-14" onClick={props.onRetry}>
-          <PixelText text={`DROP QUARTER (${quartersLeft} LEFT)`} size={2} />
-        </button>
-      ) : (
+      )}
+
+      {quartersLeft === 0 ? (
         <div className="text-muted flex items-center justify-center gap-3 text-sm">
           <Coins left={0} /> That was your last Quarter today.
         </div>
+      ) : (
+        <button type="button" className={`btn min-h-12 ${canChallenge ? '' : 'btn-coin'}`} onClick={props.onRetry}>
+          <PixelText text={retry} size={2} />
+        </button>
       )}
 
-      <button type="button" className="btn min-h-12" onClick={() => void challenge()}>
-        <PixelText text="CHALLENGE A FRIEND" size={2} />
-      </button>
-
-      <div className="flex flex-col gap-2">
-        <pre className="sunken bg-field overflow-hidden p-3 font-mono text-xs leading-5 break-all whitespace-pre-wrap" data-testid="card">
-          {preview}
-        </pre>
-        <button type="button" className="btn" onClick={() => void shareCard()}>
-          {onPhone() ? 'Share score card' : 'Copy score card'}
-        </button>
-        <Toggle label="Include my ghost link" on={withGhost} onChange={setWithGhost} />
-        <TagField value={ghost.tag} onChange={props.onTag} />
-      </div>
-
       <div className="flex gap-3">
-        <div className="sunken bg-led text-led-ink grid aspect-[9/16] w-28 shrink-0 place-items-center overflow-hidden p-[2px]">
+        <div className="sunken bg-led text-led-ink relative grid aspect-[9/16] w-24 shrink-0 place-items-center overflow-hidden p-[2px]">
           {clip?.file.kind === 'video' ? (
             <video src={clip.url} className="h-full w-full" autoPlay loop muted playsInline />
           ) : clip ? (
             <img src={clip.url} alt="Replay of the end of your run" className="h-full w-full object-contain" />
           ) : (
-            <PixelText text={clipFailed ? 'NO CLIP' : `${progress}%`} size={2} />
+            <>
+              <PixelText text={clipFailed ? 'NO CLIP' : `${progress}%`} size={2} />
+              <div ref={replayRef} className="absolute inset-[2px]" hidden={clipFailed} />
+            </>
           )}
         </div>
         <div className="flex flex-1 flex-col justify-center gap-2">
-          <p className="text-sm">{clip ? 'Your last six seconds.' : clipFailed ? 'This browser could not make a clip.' : 'Developing your clip...'}</p>
+          <p className="text-sm">{clipFailed ? 'This browser could not make a clip.' : 'Your last 6 seconds'}</p>
+          {!clip && !clipFailed && (
+            <button type="button" className="btn" disabled>
+              Making clip {progress}%
+            </button>
+          )}
           {canShareClip && (
             <button type="button" className="btn" onClick={() => void shareClip()}>
               Share clip
@@ -204,11 +218,25 @@ export function ShareModal(props: Props) {
           )}
           {clip && (
             <a className="btn" href={clip.url} download={clip.file.filename}>
-              Download clip
+              Save clip
             </a>
           )}
         </div>
       </div>
+
+      <button type="button" className="btn" onClick={() => void shareCard()}>
+        {phone ? 'Share score card' : 'Copy score card'}
+      </button>
+      <details>
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm underline">Edit score card and arcade tag</summary>
+        <div className="flex flex-col gap-2">
+          <pre className="sunken bg-field overflow-hidden p-3 font-mono text-xs leading-5 break-all whitespace-pre-wrap" data-testid="card">
+            {preview}
+          </pre>
+          <Toggle label="Include my ghost link" on={withGhost} onChange={setWithGhost} />
+          <TagField value={ghost.tag} onChange={props.onTag} />
+        </div>
+      </details>
 
       <div aria-live="polite" className="sticky bottom-2 h-0">
         {notice && <p className="raised bg-title text-title-ink absolute inset-x-0 bottom-0 p-3 text-center text-sm">{notice}</p>}
