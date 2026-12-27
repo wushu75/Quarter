@@ -18,8 +18,8 @@ export function Hero() {
           <p className="border-edge bg-field border px-2 py-1.5 text-[11px] leading-snug font-bold sm:text-xs">FREE • NO DOWNLOAD • NO LOGIN • NO ADS</p>
           <h1 id="top-heading">
             <span className="flex max-w-[calc(118*var(--px))] flex-col gap-[calc(4*var(--px))] [--px:3px] min-[420px]:[--px:4px] lg:[--px:5px]">
-              <PixelText text="One 90-second 90s arcade run." className="" />{' '}
-              <PixelText text="Every day." className="" />
+              <PixelText text="One 90-second 90s arcade run." />{' '}
+              <PixelText text="Every day." />
             </span>
           </h1>
           <p className="max-w-[34rem] text-[15px] leading-relaxed sm:text-base">

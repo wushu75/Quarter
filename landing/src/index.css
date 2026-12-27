@@ -132,6 +132,31 @@ body {
   image-rendering: pixelated;
 }
 
+/* The same three as the game's start screen. */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+@keyframes hint-sway {
+  50% { transform: translateX(10px); }
+}
+
+@keyframes hint-tap {
+  50% { transform: translateY(4px); }
+}
+
+@utility blink {
+  animation: blink 1.4s steps(1) infinite;
+}
+
+@utility hint-sway {
+  animation: hint-sway 0.9s steps(5) infinite;
+}
+
+@utility hint-tap {
+  animation: hint-tap 0.7s steps(2) infinite;
+}
+
 @layer components {
   .btn {
     @apply raised bg-face text-ink inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-3 text-sm;

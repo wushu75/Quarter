@@ -1,6 +1,6 @@
 import { DemoScreen } from './DemoScreen';
 import { GAME_COPY } from './copy';
-import { PixelText, Window } from './pixels';
+import { Coin, PixelText, Window } from './pixels';
 
 const POINTS = [
   ['Race my ghost.', 'On a phone it opens your share sheet. On a computer it copies the challenge link.'],
@@ -36,7 +36,7 @@ function Results() {
   return (
     <div
       role="img"
-      aria-label="The screen after a run: a score of 2,140m, a Race my ghost button, another try, and a replay of the last 6 seconds"
+      aria-label="The screen after a run: a score of 2,140m, one try left today, a large button to challenge a friend, and a replay of the last 6 seconds"
       className="border-edge bg-desk mx-auto w-full max-w-[24rem] border-4 p-3 select-none"
     >
       <div aria-hidden className="raised bg-face p-[3px]">
@@ -49,9 +49,22 @@ function Results() {
             <PixelText text="2,140M" className="[--px:4px]" />
             <PixelText text="* DAILY CLEAR *" className="text-led-note [--px:1.5px]" />
           </div>
-          <div className="raised bg-accent text-accent-ink flex min-h-16 flex-col items-center justify-center gap-1.5">
-            <PixelText text="RACE MY GHOST" />
-            <span className="text-xs">Send a friend this run to beat</span>
+          <div className="flex items-center justify-center gap-3 text-sm">
+            <span className="flex gap-1">
+              <Coin />
+              <Coin spent />
+              <Coin spent />
+            </span>
+            1 try left today
+          </div>
+          {/* Like the game, a phone offers its share sheet and a computer copies the link. */}
+          <div className="raised bg-accent text-accent-ink hidden min-h-20 flex-col items-center justify-center gap-2 pointer-coarse:flex">
+            <PixelText text="RACE MY GHOST" className="[--px:2.5px] sm:[--px:3px]" />
+            <span className="text-xs sm:text-sm">Send a friend this run to beat</span>
+          </div>
+          <div className="raised bg-accent text-accent-ink flex min-h-20 flex-col items-center justify-center gap-2 px-2 text-center pointer-coarse:hidden">
+            <PixelText text="COPY CHALLENGE LINK" className="justify-center" />
+            <span className="text-xs">A friend races your ghost on this board</span>
           </div>
           <div className="raised flex min-h-11 items-center justify-center">
             <PixelText text="DROP QUARTER (1 LEFT)" className="[--px:1.5px]" />
@@ -61,7 +74,7 @@ function Results() {
               <DemoScreen game="downhill" round={3} label={GAME_COPY.downhill.alt} className="aspect-[9/16]" />
             </div>
             <div className="flex flex-1 flex-col justify-center gap-2 text-center text-sm">
-              <span>Your last 6 seconds</span>
+              <PixelText text="LAST 6 SECONDS" className="[--px:1.5px]" />
               <span className="raised grid min-h-10 place-items-center">Share clip</span>
               <span className="raised grid min-h-10 place-items-center">Save clip</span>
             </div>
