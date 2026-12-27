@@ -1,6 +1,16 @@
 import type { GameId } from '../../src/engine/types';
 
-export const GAME_COPY: Record<GameId, { name: string; title: string; days: string; spirit: string; body: string; alt: string }> = {
+/**
+ * The card a new player sees on their first run of each game.
+ * tests/share.test.ts checks the wording against the game's own.
+ */
+interface Brief {
+  goal: readonly [string, string];
+  touch: string;
+  keys: string;
+}
+
+export const GAME_COPY: Record<GameId, { name: string; title: string; days: string; spirit: string; body: string; alt: string; brief: Brief }> = {
   downhill: {
     name: 'DOWNHILL',
     title: 'Downhill',
@@ -8,6 +18,11 @@ export const GAME_COPY: Record<GameId, { name: string; title: string; days: stri
     spirit: '1991 SkiFree spirit.',
     body: 'Carve past pine trees until the pixel Yeti chases you at 1,500m. Pass 2,000m to clear.',
     alt: 'Demo of Downhill: a pixel skier weaves between pine trees with the Yeti close behind',
+    brief: {
+      goal: ['Reach 2,000m', 'before the Yeti catches you'],
+      touch: 'Drag, or hold a side, to steer',
+      keys: 'Arrow keys or A / D to steer',
+    },
   },
   slice: {
     name: 'SLICE',
@@ -16,6 +31,11 @@ export const GAME_COPY: Record<GameId, { name: string; title: string; days: stri
     spirit: '1992 JezzBall spirit.',
     body: 'Shoot divider walls to trap bouncing orbs and claim 75% of the grid. Harder 5-orb board every Saturday.',
     alt: 'Demo of Slice: walls grow across a tiled board to box in bouncing red and white orbs',
+    brief: {
+      goal: ['Claim 75%', 'of the board by trapping the orbs'],
+      touch: 'Tap to build a wall. The big button turns it',
+      keys: 'Click to build a wall. Space or right-click turns it',
+    },
   },
   bumper: {
     name: 'BUMPER',
@@ -24,14 +44,20 @@ export const GAME_COPY: Record<GameId, { name: string; title: string; days: stri
     spirit: '1995 Space Cadet Pinball spirit.',
     body: '90-second neon pinball sprint with combo lanes and a daily target score.',
     alt: 'Demo of Bumper: a silver ball bounces around a neon pinball table',
+    brief: {
+      // The game prints the day's score here, which changes with every board.
+      goal: ['Beat the target', 'in 90 seconds'],
+      touch: 'Hold anywhere to launch. Tap a side to flip',
+      keys: 'Hold Space to launch. Arrow keys or Z / M to flip',
+    },
   },
 };
 
 export const HOW: readonly { icon: 'coins' | 'globe' | 'ghost' | 'clip'; title: string; body: string }[] = [
-  { icon: 'coins', title: 'Three Quarters a Day', body: 'Three tries per UTC day make every 90-second run tense and replayable.' },
+  { icon: 'coins', title: 'Three Quarters a Day', body: 'Three tries per UTC day make every 90-second run tense and replayable. Your goal, progress, and tries stay on screen as you play.' },
   { icon: 'globe', title: 'Same Seed Worldwide', body: 'Everyone gets the exact same obstacles, orbs, and bumpers at midnight UTC.' },
-  { icon: 'ghost', title: 'Client-Side Ghost Links', body: 'Share a #g= link so friends race your live translucent ghost—no accounts needed.' },
-  { icon: 'clip', title: '6-Second Wipeout Clips', body: 'Built-in 9:16 Creator Mode and automatic last-6-seconds crash replays ready for group chats and TikTok.' },
+  { icon: 'ghost', title: 'Client-Side Ghost Links', body: 'One tap after a run sends a #g= link, so friends race your live translucent ghost—no accounts needed.' },
+  { icon: 'clip', title: '6-Second Wipeout Clips', body: 'Your last 6 seconds replay as soon as a run ends, ready for group chats and TikTok. Built-in 9:16 Creator Mode for filming.' },
 ];
 
 export const FAQ: readonly { q: string; a: string }[] = [

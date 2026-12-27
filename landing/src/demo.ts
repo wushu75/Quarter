@@ -19,10 +19,20 @@ const REEL: Record<GameId, { rounds: readonly string[]; from: number }> = {
 /** How long a finished run stays on screen, in ticks. */
 const HOLD_TICKS = 80;
 
-export interface DemoCanvases {
+export interface Goal {
+  /** What clears the day, for example "2,000m". */
+  target: string;
+  cleared: boolean;
+}
+
+export interface DemoParts {
   screen: HTMLCanvasElement;
   score?: HTMLCanvasElement | null;
   time?: HTMLCanvasElement | null;
+  /** Its width follows progress towards the goal. */
+  bar?: HTMLElement | null;
+  /** Called when a run starts and when it reaches its goal. */
+  onGoal?: (goal: Goal) => void;
 }
 
 /** Runs the real game with its own bot at the controls. */
@@ -30,6 +40,9 @@ export class DemoPlayer {
   private readonly ctx: CanvasRenderingContext2D | null;
   private readonly score: Readout | null;
   private readonly time: Readout | null;
+  private readonly bar: HTMLElement | null;
+  private readonly onGoal: ((goal: Goal) => void) | undefined;
+  private goal: Goal = { target: '', cleared: false };
   private readonly loop: FixedLoop;
   private readonly game: GameId;
   private round: number;
@@ -41,13 +54,15 @@ export class DemoPlayer {
   private ready = false;
   private timer = 0;
 
-  constructor(canvases: DemoCanvases, game: GameId, round: number) {
-    const { screen, score, time } = canvases;
+  constructor(parts: DemoParts, game: GameId, round: number) {
+    const { screen, score, time, bar, onGoal } = parts;
     screen.width = VIEW_W * CANVAS_SCALE;
     screen.height = VIEW_H * CANVAS_SCALE;
     this.ctx = screen.getContext('2d', { alpha: false });
     this.score = score ? createReadout(score, 4) : null;
     this.time = time ? createReadout(time, 4) : null;
+    this.bar = bar ?? null;
+    this.onGoal = onGoal;
     this.game = game;
     this.round = round;
     this.sim = this.create();
@@ -106,6 +121,15 @@ export class DemoPlayer {
     this.sim.sfx.length = 0;
   }
 
+  private showGoal(): void {
+    const def = GAMES[this.game];
+    if (this.bar) this.bar.style.width = `${Math.round(def.completion(this.sim) * 100)}%`;
+    const goal = { target: def.target(this.sim), cleared: this.sim.cleared };
+    if (goal.target === this.goal.target && goal.cleared === this.goal.cleared) return;
+    this.goal = goal;
+    this.onGoal?.(goal);
+  }
+
   private render(alpha: number): void {
     const { ctx, sim, skin } = this;
     if (!ctx) return;
@@ -114,6 +138,7 @@ export class DemoPlayer {
     ctx.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, 0, 0);
     ctx.imageSmoothingEnabled = false;
     GAMES[this.game].render(ctx, sim, { alpha, skin, ghost: null, touch: false });
+    if (this.bar || this.onGoal) this.showGoal();
     const colors = shellColors(skin);
     this.score?.set(GAMES[this.game].formatScore(sim.score).toUpperCase(), colors['led-ink']);
     this.time?.set(String(Math.max(0, Math.ceil((RUN_TICKS - sim.tick) / 60))), colors['led-note']);

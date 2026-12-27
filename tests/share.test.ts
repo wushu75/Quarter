@@ -1,9 +1,10 @@
 import { crc32, deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { buildApng } from '../src/engine/apng';
-import { SHARE_CARD } from '../landing/src/copy';
+import { GAME_COPY, SHARE_CARD } from '../landing/src/copy';
 import { dailyGame, dateSeed } from '../src/engine/schedule';
 import { SITE, linkOrigin, shareText, worthSharing } from '../src/engine/share';
+import { GAME_IDS } from '../src/engine/types';
 import { GAMES } from '../src/games';
 
 describe('share card', () => {
@@ -28,6 +29,17 @@ describe('landing page sample card', () => {
     const link = SHARE_CARD.split('Beat my ghost: ')[1] ?? '';
     const def = GAMES[dailyGame(date)];
     expect(shareText({ def, seed: dateSeed(date), score: 2140, reason: 'eaten', cleared: true, tryNumber: 2, link, withGhost: true })).toBe(SHARE_CARD);
+  });
+});
+
+describe('landing page goal cards', () => {
+  it.each(GAME_IDS)('match the first-run card in %s', (id) => {
+    const def = GAMES[id];
+    const { goal, touch, keys } = GAME_COPY[id].brief;
+    expect({ touch, keys }).toEqual({ touch: def.touchHint, keys: def.keyHint });
+    // Bumper's card names the day's score, so only its second half is fixed.
+    const real = def.brief(def.create('landing'));
+    expect(id === 'bumper' ? goal[1] : goal).toEqual(id === 'bumper' ? real[1] : real);
   });
 });
 

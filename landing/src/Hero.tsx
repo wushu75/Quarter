@@ -4,6 +4,7 @@ import { GAME_IDS } from '../../src/engine/types';
 import type { GameId } from '../../src/engine/types';
 import { DemoScreen } from './DemoScreen';
 import { PlayLink } from './PlayLink';
+import type { Goal } from './demo';
 import { useCountdown, useTodaysGame } from './clock';
 import { GAME_COPY } from './copy';
 import { Coin, PixelText, Window } from './pixels';
@@ -71,6 +72,8 @@ function Cabinet() {
   const { playing, setPlaying } = useLook();
   const score = useRef<HTMLCanvasElement>(null);
   const time = useRef<HTMLCanvasElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const [goal, setGoal] = useState<Goal | null>(null);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
     const move = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -111,8 +114,21 @@ function Cabinet() {
               <canvas ref={score} aria-hidden width={1} height={1} className="pixelated" />
               <canvas ref={time} aria-hidden width={1} height={1} className="pixelated" />
             </div>
+            {/* The strip the game keeps above the board during a run. */}
+            <div aria-hidden className="bg-field text-ink border-edge flex h-7 items-center gap-2 border-y-2 px-2">
+              <PixelText text={!goal ? 'GOAL' : goal.cleared ? 'GOAL CLEARED!' : `GOAL ${goal.target.toUpperCase()}`} className="[--px:1px] sm:[--px:1.5px]" />
+              <span className="border-edge h-2.5 min-w-0 flex-1 border">
+                <span ref={bar} className="bg-link block h-full w-0" />
+              </span>
+              <PixelText text="TRY 1/3" className="[--px:1px] sm:[--px:1.5px]" />
+              <span className="flex gap-0.5">
+                <Coin size={1} />
+                <Coin size={1} />
+                <Coin size={1} spent />
+              </span>
+            </div>
             <div id="cabinet-screen" role="tabpanel" aria-labelledby={`tab-${game}`}>
-              <DemoScreen key={game} game={game} score={score} time={time} label={GAME_COPY[game].alt} className="aspect-[3/4]" />
+              <DemoScreen key={game} game={game} score={score} time={time} bar={bar} onGoal={setGoal} label={GAME_COPY[game].alt} className="aspect-[3/4]" />
             </div>
           </div>
         </div>
