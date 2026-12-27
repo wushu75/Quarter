@@ -20,7 +20,7 @@ export const GAME_COPY: Record<GameId, { name: string; title: string; days: stri
     alt: 'Demo of Downhill: a pixel skier weaves between pine trees with the Yeti close behind',
     brief: {
       goal: ['Reach 2,000m', 'before the Yeti catches you'],
-      touch: 'Drag left or right to steer',
+      touch: 'Drag or hold a side to steer',
       keys: 'Arrow keys or A / D to steer',
     },
   },
