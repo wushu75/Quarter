@@ -32,6 +32,7 @@ src/copy.ts         Game cards, feature tiles and FAQ text
 src/index.css       The three palettes, as CSS variables
 src/App.tsx         Page shell and the simpler sections
 src/Hero.tsx        Hero window and arcade cabinet
+src/GoalCard.tsx    The game's goal card and demo strip, for the game cards
 src/AfterRun.tsx    Mock of the game's results screen
 src/ShareDemo.tsx   Score card and Look Preview
 src/demo.ts         Runs a game with its bot. Loaded only when a screen scrolls into view

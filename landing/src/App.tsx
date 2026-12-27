@@ -4,6 +4,7 @@ import { GAME_IDS } from '../../src/engine/types';
 import type { GameId } from '../../src/engine/types';
 import { DemoScreen } from './DemoScreen';
 import { AfterRun } from './AfterRun';
+import { DemoTag, GoalCard } from './GoalCard';
 import { Hero } from './Hero';
 import { PlayLink } from './PlayLink';
 import { ShareDemo } from './ShareDemo';
@@ -106,7 +107,7 @@ function Games() {
           <PixelText text="Three rotating classics" className="[--px:2px] sm:[--px:3px]" />
         </h2>
         <p className="max-w-[42rem] text-sm leading-relaxed">
-          Your first run of each game opens with its goal and one control hint. The clock gives you a moment to read it, then starts with your first move.
+          New here? The start screen puts the goal and controls up front, and the clock waits a moment before your first run. Once you've played, it all steps back.
         </p>
         <div className="grid gap-5 md:grid-cols-3 md:gap-4 lg:gap-6">
           {GAME_IDS.map((id) => {
@@ -114,15 +115,11 @@ function Games() {
             return (
               <article key={id} className="raised bg-face flex flex-col p-2">
                 <div className="sunken p-0.5">
-                  <DemoScreen game={id} round={1} label={game.alt} className={`aspect-[5/4] ${CROP[id]}`} />
-                  <div className="flex flex-col items-center gap-2 bg-black px-2 py-3 text-center text-white md:min-h-36 lg:min-h-28">
-                    <PixelText text={game.brief.goal[0].toUpperCase()} className="justify-center text-[#ffd83d] [--px:2px]" />
-                    <p className="text-sm leading-snug text-balance">{game.brief.goal[1]}</p>
-                    <p className="text-xs leading-snug text-balance opacity-80">
-                      <span className="hidden pointer-coarse:inline">{game.brief.touch}</span>
-                      <span className="pointer-coarse:hidden">{game.brief.keys}</span>
-                    </p>
+                  <div className="relative">
+                    <DemoScreen game={id} round={1} label={game.alt} className={`aspect-[5/4] ${CROP[id]}`} />
+                    <DemoTag invite={today === id} />
                   </div>
+                  <GoalCard game={id} />
                 </div>
                 <div className="flex flex-1 flex-col gap-3 px-2 pt-4 pb-2">
                   <h3>

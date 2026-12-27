@@ -41,12 +41,12 @@ function pathOf(word: string): string {
 
 /**
  * The game's bitmap font, tinted with the current text colour. Words wrap like text.
- * Set the size of one pixel with a class such as `[--px:2px]`.
+ * One pixel is 2px unless a class such as `[--px:3px]` here or on a parent says otherwise.
  */
-export function PixelText({ text, className = '[--px:2px]' }: { text: string; className?: string }) {
+export function PixelText({ text, className = '' }: { text: string; className?: string }) {
   const rows = /[gpqy]/.test(text) ? 8 : 7;
   return (
-    <span className={`relative inline-flex max-w-full flex-wrap gap-x-[calc(7*var(--px))] gap-y-[calc(4*var(--px))] ${className}`}>
+    <span className={`relative inline-flex max-w-full flex-wrap gap-x-[calc(7*var(--px,2px))] gap-y-[calc(4*var(--px,2px))] ${className}`}>
       <span className="sr-only">{text}</span>
       {text.split(' ').map((word, i) => {
         const w = word.length * GLYPH_W - 1;
@@ -55,7 +55,7 @@ export function PixelText({ text, className = '[--px:2px]' }: { text: string; cl
             key={i}
             aria-hidden
             className="shrink-0"
-            style={{ width: `calc(${w}*var(--px))`, height: `calc(${rows}*var(--px))` }}
+            style={{ width: `calc(${w}*var(--px,2px))`, height: `calc(${rows}*var(--px,2px))` }}
             viewBox={`0 0 ${w} ${rows}`}
             shapeRendering="crispEdges"
           >

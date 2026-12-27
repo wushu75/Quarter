@@ -1,7 +1,7 @@
 import type { GameId } from '../../src/engine/types';
 
 /**
- * The card a new player sees on their first run of each game.
+ * The goal card a new player sees on the start screen and on their first run of each game.
  * tests/share.test.ts checks the wording against the game's own.
  */
 interface Brief {
@@ -56,7 +56,7 @@ export const GAME_COPY: Record<GameId, { name: string; title: string; days: stri
 export const HOW: readonly { icon: 'coins' | 'globe' | 'ghost' | 'clip'; title: string; body: string }[] = [
   { icon: 'coins', title: 'Three Quarters a Day', body: 'Three tries per UTC day make every 90-second run tense and replayable. Your goal, progress, and tries stay on screen as you play.' },
   { icon: 'globe', title: 'Same Seed Worldwide', body: 'Everyone gets the exact same obstacles, orbs, and bumpers at midnight UTC.' },
-  { icon: 'ghost', title: 'Client-Side Ghost Links', body: 'One tap after a run sends a #g= link, so friends race your live translucent ghost—no accounts needed.' },
+  { icon: 'ghost', title: 'Client-Side Ghost Links', body: 'The big button after every scoring run sends a #g= link, so friends race your live translucent ghost—no accounts needed.' },
   { icon: 'clip', title: '6-Second Wipeout Clips', body: 'Your last 6 seconds replay as soon as a run ends, ready for group chats and TikTok. Built-in 9:16 Creator Mode for filming.' },
 ];
 
