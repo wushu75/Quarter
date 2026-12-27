@@ -96,9 +96,9 @@ export function PixelArt({ rows, size, className = '' }: { rows: readonly string
   );
 }
 
-export function Coin({ size = 2 }: { size?: number }) {
+export function Coin({ size = 2, spent = false }: { size?: number; spent?: boolean }) {
   return (
-    <svg aria-hidden className="shrink-0" width={11 * size} height={11 * size} viewBox="0 0 11 11" shapeRendering="crispEdges">
+    <svg aria-hidden className={`shrink-0 ${spent ? 'opacity-30' : ''}`} width={11 * size} height={11 * size} viewBox="0 0 11 11" shapeRendering="crispEdges">
       <path d="M3 0h5v1h2v2h1v5h-1v2H8v1H3v-1H1V8H0V3h1V1h2z" fill="var(--edge)" />
       <path d="M3 1h5v1h1v1h1v5H9v1H8v1H3V9H2V8H1V3h1V2h1z" fill="var(--accent)" />
       <path d="M3 1h4v1H3zM2 2h1v1H2zM1 3h1v4H1z" fill="var(--hi)" />
