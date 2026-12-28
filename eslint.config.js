@@ -3,7 +3,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'landing'] },
+  { ignores: ['dist', 'landing', '.wrangler'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

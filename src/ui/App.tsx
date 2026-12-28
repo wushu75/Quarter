@@ -3,6 +3,7 @@ import { synth } from '../audio/synth';
 import { decodeGhost, encodeGhost, ghostFromHash } from '../engine/ghost';
 import type { Ghost, RunSeed } from '../engine/ghost';
 import { isTouchDevice } from '../engine/input';
+import { count, countLinkOpen, countVisit } from '../engine/metrics';
 import { dateFromDayIndex, formatPuzzleNumber, msUntilNextUtcDay, puzzleNumber, utcDateString } from '../engine/prng';
 import { dailyGame, dateSeed, seedString } from '../engine/schedule';
 import type { SessionResult } from '../engine/session';
@@ -134,6 +135,13 @@ export function App() {
     };
   }, []);
 
+  // Again when the UTC day rolls over, for a tab that stays open.
+  useEffect(() => countVisit(), [today]);
+
+  useEffect(() => {
+    if (challenge) countLinkOpen(location.hash);
+  }, [challenge]);
+
   const game = dailyGame(today);
   const left = quartersLeft(save, today);
   const challengeIsToday = challenge !== null && challenge.game === game && sameSeed(challenge.seed, dateSeed(today));
@@ -146,6 +154,9 @@ export function App() {
     setFinished(null);
     setModal(null);
     setLinkWaiting(false);
+    const kind = next.daily ? 'quarter' : 'free_run';
+    if (next.ghost && next.ghost === challenge) count(kind, 'ghost_race');
+    else count(kind);
     setRun({ ...next, id: Date.now(), brief: needsBrief(loadSave(), next.game) });
   };
 
@@ -176,6 +187,7 @@ export function App() {
   const onEnd = useCallback(
     (result: SessionResult): void => {
       if (!run) return;
+      if (result.reason !== 'quit') count('run_done');
       if (!worthSharing({ daily: run.daily !== null, score: result.score, reason: result.reason })) {
         result.clip.release();
         setRun(null);
@@ -339,6 +351,12 @@ export function App() {
           {streak > 0 ? `Streak ${streak}` : 'Record'}
         </button>
       </nav>
+
+      <p className="text-center text-xs">
+        <button type="button" className="bg-face text-ink min-h-8 cursor-pointer px-2 underline" onClick={() => setModal('settings')}>
+          Plays are counted anonymously. Change
+        </button>
+      </p>
 
       {showsHowItWorks(save) && <HowItWorks onDismiss={() => update((s) => ({ ...s, seen: { ...s.seen, howItWorks: true } }))} />}
 
