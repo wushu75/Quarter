@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { synth } from '../audio/synth';
 import { decodeGhost, encodeGhost, ghostFromHash } from '../engine/ghost';
 import type { Ghost, RunSeed } from '../engine/ghost';
@@ -79,6 +79,9 @@ export function App() {
   const [modal, setModal] = useState<ModalName | null>(null);
   const [challenge, setChallenge] = useState<Ghost | null>(() => ghostFromHash(location.hash));
   const [badLink, setBadLink] = useState(() => location.hash.startsWith('#g=') && !ghostFromHash(location.hash));
+  /** A challenge link was opened while a run was on screen. */
+  const [linkWaiting, setLinkWaiting] = useState(false);
+  const finishedRef = useRef<Finished | null>(null);
   const { settings } = save;
 
   /** Always starts from what is on disk, so a second open tab cannot grant extra Quarters. */
@@ -104,10 +107,23 @@ export function App() {
   useEffect(() => synth.setMuted(settings.muted), [settings.muted]);
 
   useEffect(() => {
+    finishedRef.current = finished;
+  }, [finished]);
+
+  useEffect(() => {
+    // Pasting a link into a tab that already has the game open changes the hash without a page load.
     const onHash = (): void => {
+      const isLink = location.hash.startsWith('#g=');
       const ghost = ghostFromHash(location.hash);
       setChallenge(ghost);
-      setBadLink(location.hash.startsWith('#g=') && !ghost);
+      setBadLink(isLink && !ghost);
+      setLinkWaiting(isLink);
+      if (!isLink) return;
+      // The challenge card is on the home screen, so clear away any sheet that covers it.
+      finishedRef.current?.result.clip.release();
+      setFinished(null);
+      setModal(null);
+      window.scrollTo(0, 0);
     };
     const onStorage = (): void => setSave(loadSave());
     window.addEventListener('hashchange', onHash);
@@ -129,6 +145,7 @@ export function App() {
     finished?.result.clip.release();
     setFinished(null);
     setModal(null);
+    setLinkWaiting(false);
     setRun({ ...next, id: Date.now(), brief: needsBrief(loadSave(), next.game) });
   };
 
@@ -198,6 +215,7 @@ export function App() {
         quickQuit={run.daily === null}
         tryNumber={run.daily?.tryNumber ?? null}
         brief={run.brief}
+        linkWaiting={linkWaiting}
         onBriefSeen={onBriefSeen}
         onEnd={onEnd}
       />
