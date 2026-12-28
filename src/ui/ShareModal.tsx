@@ -8,6 +8,7 @@ import type { SessionResult } from '../engine/session';
 import { SITE, linkOrigin, runTitle, shareText } from '../engine/share';
 import type { SkinId } from '../engine/skins';
 import { GAMES } from '../games';
+import { GhostHelp } from './HowItWorks';
 import { Coins, Modal, PixelText, Toggle } from './kit';
 import { TagField } from './modals';
 
@@ -227,6 +228,8 @@ export function ShareModal(props: Props) {
           )}
         </div>
       </div>
+
+      <GhostHelp />
 
       <button type="button" className="btn" onClick={() => void shareCard()}>
         {phone ? 'Share score card' : 'Copy score card'}

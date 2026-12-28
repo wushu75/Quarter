@@ -270,7 +270,7 @@ export function App() {
               <p>
                 <strong>{challenge.tag || 'A friend'}</strong> scored <strong>{GAMES[challenge.game].formatScore(challenge.score)}</strong> on{' '}
                 {GAMES[challenge.game].name}, {describeSeed(challenge)}.{' '}
-                {challengeIsToday && left > 0 ? 'Drop a Quarter to race their ghost.' : 'Race their ghost for free.'}
+                {challengeIsToday && left > 0 ? 'Drop a Quarter to race their ghost.' : 'Race their ghost for free.'} Their run plays alongside yours.
               </p>
             ) : (
               <p>That challenge link is incomplete. Ask your friend to send it again.</p>
