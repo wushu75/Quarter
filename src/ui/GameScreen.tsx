@@ -25,12 +25,14 @@ interface Props {
   tryNumber: number | null;
   /** First time in this game: show the goal and controls before the clock starts. */
   brief: boolean;
+  /** A challenge link was opened mid-run: pause and say so, rather than drop the run. */
+  linkWaiting: boolean;
   onBriefSeen: () => void;
   onEnd: (result: SessionResult) => void;
 }
 
 /** Hosts the canvas. Everything that changes per frame bypasses React. */
-export function GameScreen({ def, seed, ghost, skin, scanlines, creator, quickQuit, tryNumber, brief, onBriefSeen, onEnd }: Props) {
+export function GameScreen({ def, seed, ghost, skin, scanlines, creator, quickQuit, tryNumber, brief, linkWaiting, onBriefSeen, onEnd }: Props) {
   const zoneRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const timeRef = useRef<HTMLCanvasElement>(null);
@@ -101,6 +103,10 @@ export function GameScreen({ def, seed, ghost, skin, scanlines, creator, quickQu
     };
   }, [def, seed, ghost, skin, creator, quickQuit, brief]);
 
+  useEffect(() => {
+    if (linkWaiting) sessionRef.current?.pause();
+  }, [linkWaiting]);
+
   const picture = <canvas ref={canvasRef} data-testid="game" className="pixelated block h-full w-full" aria-label={`${def.name} playfield`} />;
 
   const pauseButton = (
@@ -141,6 +147,7 @@ export function GameScreen({ def, seed, ghost, skin, scanlines, creator, quickQu
     <div className="absolute inset-0 grid place-items-center bg-black/60">
       <div className="raised bg-face flex w-56 flex-col items-stretch gap-3 p-4 text-center">
         <PixelText text="PAUSED" size={3} className="self-center" />
+        {linkWaiting && <p className="text-sm">Challenge link opened. It will be on the home screen after this run.</p>}
         <button type="button" autoFocus className="btn btn-coin" onClick={() => sessionRef.current?.resume()}>
           <PixelText text="RESUME" />
         </button>
