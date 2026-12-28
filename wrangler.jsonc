@@ -1,12 +1,18 @@
 {
   "name": "quarter",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-12-17",
-  "observability": { "enabled": true },
-  // Needed by `wrangler preview`, which Workers Builds runs on every branch. It may stay empty.
+  // Errors are logged, but not each request, because those logs would hold visitors' details.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  // Needed by `wrangler preview`, which Workers Builds runs on every branch. Each preview gets its
+  // own empty Metrics store, so testing a branch never touches the real numbers.
   "previews": {},
-  // Static files only, so there is no Worker script.
+  // The store for the daily totals. The Worker reaches it through ctx.exports, so it needs no binding.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Metrics"] }],
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Only these paths run the Worker. The game itself is static files, which are free and unlimited.
+    "run_worker_first": ["/api/*", "/metrics", "/metrics.csv"]
   }
 }

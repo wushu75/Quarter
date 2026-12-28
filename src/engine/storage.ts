@@ -22,6 +22,8 @@ export interface Settings {
   scanlines: boolean;
   creator: boolean;
   clubPreview: boolean;
+  /** Adds this browser to the anonymous daily totals. */
+  counts: boolean;
   tag: string;
   skin: SkinId;
 }
@@ -42,7 +44,7 @@ export function emptySave(): SaveData {
     streak: { current: 0, max: 0, lastDate: null },
     bestGhost: null,
     seen: { briefs: [], howItWorks: false },
-    settings: { muted: false, scanlines: true, creator: false, clubPreview: false, tag: '', skin: 'win95' },
+    settings: { muted: false, scanlines: true, creator: false, clubPreview: false, counts: true, tag: '', skin: 'win95' },
   };
 }
 
@@ -107,6 +109,7 @@ export function parseSave(raw: string | null): SaveData {
       scanlines: flag(s.scanlines, base.scanlines),
       creator: flag(s.creator, base.creator),
       clubPreview: flag(s.clubPreview, base.clubPreview),
+      counts: flag(s.counts, base.counts),
       tag: typeof s.tag === 'string' ? cleanTag(s.tag) : base.tag,
       skin: SKINS.find((k) => k.id === s.skin)?.id ?? base.skin,
     };

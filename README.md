@@ -6,7 +6,7 @@ The Wordle ritual applied to classic 1990s micro-arcade runs. Every day at midni
 - **Slice** (Tue, Sat): wall off 75% of the board from the bouncing orbs. Tuesdays have 3 or 4 orbs, Saturdays have 5.
 - **Bumper** (Wed, Fri): beat the day's pinball target score.
 
-Players get three Quarters (tries) a day. There is no login, no backend, and no image or audio files: sprites, the pixel font and every sound are generated in code.
+Players get three Quarters (tries) a day. There is no login and no image or audio files, and the only server code adds up [anonymous totals](#metrics): sprites, the pixel font and every sound are generated in code.
 
 ## Run it
 
@@ -27,7 +27,7 @@ To try any date or game, open Settings, turn on **Quarter Club Preview**, then u
 
 ## Deploy to Cloudflare Workers
 
-The build is a folder of static files, so the Worker needs no script:
+The game is a folder of static files. A small Worker script in `worker/` runs only for `/api/count` and `/metrics`:
 
 ```sh
 npm run build
@@ -36,9 +36,23 @@ npx wrangler deploy
 
 The Worker's name and settings are in `wrangler.jsonc`. The repository is also connected to Workers Builds, which builds each push.
 
-Then add `quarterrun.com` under the Worker's Domains. `public/_headers` sets caching and a strict content security policy. To count visits, follow the Cloudflare Web Analytics comment in `index.html`.
+Then add `quarterrun.com` under the Worker's Domains. `public/_headers` sets caching and a strict content security policy. For page speed and countries as well as the [metrics](#metrics) below, follow the Cloudflare Web Analytics comment in `index.html`.
 
 Quarter #001 is launch day, 23 December 2026 (UTC). It is set by `EPOCH_DATE` in `src/engine/prng.ts`; changing it after launch renumbers every puzzle.
+
+## Metrics
+
+`quarterrun.com/metrics` shows daily active players, new and returning, day-1 and day-7 retention, runs, and the sharing loop. `/metrics.csv` has every day since launch.
+
+To open it, add a secret named `METRICS_KEY` to the `quarter` Worker (Settings, Variables and Secrets) with a long random password. Sign in with any user name and that password. Counting works without it.
+
+- **No IDs.** The browser remembers the date of its first visit and sends how many days ago that was, once a day. The Worker adds one to a total and stores nothing else, so there is no list of players or visits, and no way to join two visits up.
+- **Opting out.** Settings has an "Anonymous play counts" switch, and the home screen links to it.
+- **Invite factor** is new players who arrived on a challenge link, divided by players who shared one. A sharer is counted once per day.
+- **Limits of the numbers.** A player is one browser. Clearing site data, or Safari doing so after a week away, makes someone new again, which lowers retention a little. As with scores, someone determined could send false counts.
+- **Cost.** Each player uses roughly 10 requests a day, and Cloudflare's free plan allows 100,000. Past that, counting stops until midnight UTC and the game carries on.
+- **Adding a count.** Add its name to `src/engine/counts.ts`, call `count()` where it happens, and show it in `worker/page.ts`.
+- Local dev servers send nothing. To try it, run `npm run build`, then `npx wrangler dev --var METRICS_KEY:test`.
 
 ## Search engines
 
@@ -54,6 +68,7 @@ src/audio/    Web Audio synth
 src/games/    One folder per game: sim (physics), render, bot (demo screen and tests), index
 src/ui/       React shell: cabinet, HUD frame, modals, share sheet, Creator Mode
 tests/        Vitest
+worker/       Adds up the anonymous totals and serves /metrics
 landing/      Marketing page: a separate package and Worker, see landing/README.md
 ```
 

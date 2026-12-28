@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ghostHash } from '../engine/ghost';
 import type { Ghost } from '../engine/ghost';
 import { isTouchDevice } from '../engine/input';
+import { count, countLinkShared } from '../engine/metrics';
 import { exportClip } from '../engine/recorder';
 import type { Clip } from '../engine/recorder';
 import type { SessionResult } from '../engine/session';
@@ -46,13 +47,12 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** Resolves to true unless the share sheet failed for a reason other than being dismissed. */
-async function nativeShare(data: ShareData): Promise<boolean> {
+async function nativeShare(data: ShareData): Promise<'shared' | 'dismissed' | 'failed'> {
   try {
     await navigator.share(data);
-    return true;
+    return 'shared';
   } catch (err) {
-    return err instanceof DOMException && err.name === 'AbortError';
+    return err instanceof DOMException && err.name === 'AbortError' ? 'dismissed' : 'failed';
   }
 }
 
@@ -68,6 +68,7 @@ export function ShareModal(props: Props) {
   const [progress, setProgress] = useState(0);
   const [copied, setCopied] = useState(false);
   const replayRef = useRef<HTMLDivElement>(null);
+  const phone = onPhone();
 
   const hash = useMemo(() => ghostHash(ghost), [ghost]);
   const card = shareText({
@@ -126,26 +127,36 @@ export function ShareModal(props: Props) {
     return () => clearTimeout(id);
   }, [copied]);
 
-  const copy = async (text: string, done: string): Promise<void> => {
-    setNotice((await copyText(text)) ? done : 'Could not copy. Your browser blocked it.');
-  };
-
   const challenge = async (): Promise<void> => {
     const url = `${linkOrigin(location, import.meta.env.DEV)}/${hash}`;
-    if (onPhone() && (await nativeShare({ title: 'Quarter', text: `Race my ghost! ${def.formatScore(ghost.score)} on ${def.name}`, url }))) return;
-    if (await copyText(url)) setCopied(true);
-    else setNotice('Could not copy. Your browser blocked it.');
+    count(phone ? 'race_tap' : 'copy_tap');
+    if (phone) {
+      const outcome = await nativeShare({ title: 'Quarter', text: `Race my ghost! ${def.formatScore(ghost.score)} on ${def.name}`, url });
+      if (outcome === 'shared') countLinkShared(hash);
+      if (outcome !== 'failed') return;
+    }
+    if (await copyText(url)) {
+      countLinkShared(hash);
+      setCopied(true);
+    } else setNotice('Could not copy. Your browser blocked it.');
   };
 
   const shareCard = async (): Promise<void> => {
-    if (onPhone() && (await nativeShare({ text: card }))) return;
-    await copy(card, 'Score card copied');
+    count('card_tap');
+    if (phone) {
+      const outcome = await nativeShare({ text: card });
+      if (outcome === 'shared' && withGhost) countLinkShared(hash);
+      if (outcome !== 'failed') return;
+    }
+    const copiedCard = await copyText(card);
+    if (copiedCard && withGhost) countLinkShared(hash);
+    setNotice(copiedCard ? 'Score card copied' : 'Could not copy. Your browser blocked it.');
   };
 
   const shareClip = async (): Promise<void> => {
     if (!clip) return;
     const files = [new File([clip.file.blob], clip.file.filename, { type: clip.file.blob.type })];
-    if (!(await nativeShare({ files, text: `${runTitle(ghost.seed)} | ${def.name}` }))) setNotice('Sharing failed. Try Download instead.');
+    if ((await nativeShare({ files, text: `${runTitle(ghost.seed)} | ${def.name}` })) === 'failed') setNotice('Sharing failed. Try Download instead.');
   };
 
   const canShareClip = (() => {
@@ -160,7 +171,6 @@ export function ShareModal(props: Props) {
 
   // A run that scored nothing is no challenge, so trying again leads instead.
   const canChallenge = ghost.score > 0;
-  const phone = onPhone();
   const retry = quartersLeft === null ? 'PLAY AGAIN' : `DROP QUARTER (${quartersLeft} LEFT)`;
 
   return (

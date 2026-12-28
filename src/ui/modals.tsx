@@ -70,6 +70,12 @@ export function SettingsModal({ settings, onChange, onClose }: { settings: Setti
         on={settings.clubPreview}
         onChange={(clubPreview) => onChange({ clubPreview })}
       />
+      <Toggle
+        label="Anonymous play counts"
+        note="Adds one to daily totals of visits, runs and shares. This browser keeps the date of its first visit and sends only how many days ago that was. No cookies, no ID. Untick to stop."
+        on={settings.counts}
+        onChange={(counts) => onChange({ counts })}
+      />
       <TagField value={settings.tag} onChange={(tag) => onChange({ tag })} />
       <p className="text-center text-xs">
         <a className="inline-flex min-h-11 items-center underline" href={`mailto:hello@${SITE}`}>
