@@ -1,11 +1,18 @@
 import { DemoScreen } from './DemoScreen';
 import { GAME_COPY } from './copy';
-import { Coin, PixelText, Window } from './pixels';
+import { GHOST } from './icons';
+import { Coin, PixelArt, PixelText, Window } from './pixels';
 
 const POINTS = [
   ['Race my ghost.', 'On a phone it opens your share sheet. On a computer it copies the challenge link.'],
   ['Same board, your ghost.', "Your friend opens the link and races your run. There's nothing to install or sign up for."],
   ['6-second replay.', 'The end of your run plays back right there, ready to save or send.'],
+] as const;
+
+const GHOST_TIPS = [
+  ['Who is the ghost?', "It's the opponent you race. Open a friend's challenge link to race theirs. Otherwise, your 2nd and 3rd daily tries race your own best run of the day, tagged YOU."],
+  ['Got a link in a message?', "Paste only the part that starts with quarterrun.com, right to the end. Then drop a Quarter to race it, or tap RACE THE GHOST if it's an older board or you're out of tries."],
+  ["Where's my ghost in the replay?", 'The 6-second replay plays back the run you just did. That run only becomes a ghost when a friend races it, or when you do on your next daily try.'],
 ] as const;
 
 export function AfterRun() {
@@ -27,7 +34,27 @@ export function AfterRun() {
         </div>
         <Results />
       </div>
+      <GhostTip />
     </Window>
+  );
+}
+
+function GhostTip() {
+  return (
+    <div className="sunken bg-field mx-3 mb-5 flex flex-col gap-4 p-4 sm:mx-6 lg:mx-10 lg:mb-8">
+      <h3 className="flex items-center gap-3">
+        <PixelArt rows={GHOST} size={2} />
+        <PixelText text="TIP: HOW GHOSTS WORK" className="[--px:1.5px] sm:[--px:2px]" />
+      </h3>
+      <ul className="grid gap-4 text-sm leading-relaxed md:grid-cols-3 md:gap-6">
+        {GHOST_TIPS.map(([point, detail]) => (
+          <li key={point}>
+            <strong className="block">{point}</strong>
+            {detail}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
